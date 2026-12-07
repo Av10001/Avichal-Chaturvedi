@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Case study 3 · Commercial tea dispenser</title>
+  <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="../assets/calc.js"></script>
+  <script src="../assets/cs.js"></script>
+</head>
+<body data-doc="block-diagram">
+  <noscript>Retrospective write-up from project records. This page is rendered from data.json and needs JavaScript.</noscript>
+<template id="static">
+  <label class="mt-6 inline-flex items-center gap-2 font-mono text-sm">
+    <input type="checkbox" checked onchange="document.getElementById('fix').style.display = this.checked ? '' : 'none'">
+    Show leakage fix overlay
+  </label>
+  <div class="mt-3 bg-white border border-zinc-200 rounded-xl p-3 overflow-x-auto">
+  <svg viewBox="0 0 960 560" class="w-full min-w-[640px] h-auto" role="img" aria-labelledby="bd-t bd-d" font-family="Geist Mono, monospace" font-size="12">
+    <title id="bd-t">Block diagram of the tea dispenser with mains input, controller, heater drive and temperature protection</title>
+    <desc id="bd-d">The full text alternative follows the diagram.</desc>
+    <defs><style>
+      .blk{fill:#fff;stroke:#18181b;stroke-width:1.5}
+      .opt{fill:#fff;stroke:#71717a;stroke-width:1.5;stroke-dasharray:5 4}
+      .w{fill:none;stroke:#18181b;stroke-width:1.5}
+      .wd{fill:none;stroke:#71717a;stroke-width:1.5;stroke-dasharray:5 4}
+      .t{fill:#18181b}.s{fill:#52525b;font-size:11px}.b{font-weight:600}
+      .e{fill:none;stroke:#c2410c;stroke-width:2}.ef{fill:#fff7ed;stroke:#c2410c;stroke-width:2}.et{fill:#c2410c;font-size:11px;font-weight:600}
+    </style></defs>
+
+    <!-- Mains -->
+    <rect class="blk" x="20" y="40" width="110" height="44" rx="6"/>
+    <text class="t b" x="75" y="67" text-anchor="middle">Mains in</text>
+    <rect x="150" y="20" width="570" height="510" rx="10" fill="#fafafa" stroke="#18181b" stroke-width="1.5"/>
+    <text class="t b" x="164" y="520">Controller PCB</text>
+
+    <path class="w" d="M130,62 H170 M250,62 H265 M355,62 H370 M470,62 H485 M565,62 H580"/>
+    <rect class="blk" x="170" y="40" width="80" height="44" rx="6"/><text class="t b" x="210" y="67" text-anchor="middle">Fuse</text>
+    <rect class="blk" x="265" y="40" width="90" height="44" rx="6"/><text class="t b" x="310" y="67" text-anchor="middle">Varistor</text>
+    <rect class="blk" x="370" y="40" width="100" height="44" rx="6"/><text class="t b" x="420" y="67" text-anchor="middle">CM choke</text>
+    <rect class="blk" x="485" y="40" width="80" height="44" rx="6"/><text class="t b" x="525" y="67" text-anchor="middle">X cap</text>
+    <rect class="blk" x="580" y="30" width="130" height="64" rx="6"/>
+    <text class="t b" x="645" y="54" text-anchor="middle">AC-DC 12 V</text>
+    <text class="s" x="645" y="72" text-anchor="middle">30 W, isolated</text>
+    <rect class="blk" x="580" y="110" width="130" height="36" rx="6"/>
+    <text class="t" x="645" y="133" text-anchor="middle">Y cap earth–GND</text>
+
+    <!-- 12 V to controller -->
+    <path class="w" d="M600,94 V100 H560 V170 H415 V200"/>
+    <text class="s" x="420" y="164">12 V → rails †</text>
+    <rect class="blk" x="330" y="200" width="170" height="80" rx="6"/>
+    <text class="t b" x="415" y="234" text-anchor="middle">ESP32</text>
+    <text class="s" x="415" y="252" text-anchor="middle">Wi-Fi to cloud</text>
+
+    <!-- Temperature -->
+    <rect class="blk" x="560" y="200" width="140" height="60" rx="6"/>
+    <text class="t b" x="630" y="224" text-anchor="middle">TC front-ends †</text>
+    <text class="s" x="630" y="242" text-anchor="middle">TC1 control · TC2 OT</text>
+    <path class="w" d="M560,230 H500"/>
+    <path class="w" d="M760,65 H730 V230 H700"/>
+    <rect class="blk" x="760" y="40" width="180" height="50" rx="6"/>
+    <text class="t b" x="850" y="62" text-anchor="middle">Thermocouples × 2</text>
+    <text class="s" x="850" y="79" text-anchor="middle">types †</text>
+    <rect class="opt" x="170" y="200" width="130" height="60" rx="6"/>
+    <text class="t b" x="235" y="224" text-anchor="middle">Comparator †</text>
+    <text class="s" x="235" y="242" text-anchor="middle">OT, bypasses MCU</text>
+    <path class="wd" d="M630,260 V290 H260 V260"/>
+    <path class="wd" d="M200,260 V300"/>
+
+    <!-- Heater drive -->
+    <path class="w" d="M330,270 H315 V323 H290"/>
+    <rect class="blk" x="170" y="300" width="120" height="46" rx="6"/>
+    <text class="t b" x="230" y="320" text-anchor="middle">MOSFET</text>
+    <text class="s" x="230" y="336" text-anchor="middle">gate pull-down</text>
+    <path class="w" d="M230,346 V380"/>
+    <path class="w" d="M75,84 V403 H170"/>
+    <rect class="blk" x="170" y="380" width="120" height="46" rx="6"/>
+    <text class="t b" x="230" y="400" text-anchor="middle">SSR</text>
+    <text class="s" x="230" y="416" text-anchor="middle">CX240D5</text>
+    <path class="w" d="M290,403 H320"/>
+    <rect class="blk" x="320" y="380" width="120" height="46" rx="6"/>
+    <text class="t b" x="380" y="400" text-anchor="middle">ACS712</text>
+    <text class="s" x="380" y="416" text-anchor="middle">Hall current</text>
+    <path class="w" d="M440,403 H470"/>
+    <rect class="blk" x="470" y="380" width="110" height="46" rx="6"/>
+    <text class="t b" x="525" y="400" text-anchor="middle">MCP6001</text>
+    <text class="s" x="525" y="416" text-anchor="middle">op-amp †</text>
+    <path class="w" d="M525,380 V350 H460 V280"/>
+    <path class="w" d="M380,426 V470 H760"/>
+    <rect class="blk" x="760" y="445" width="180" height="50" rx="6"/>
+    <text class="t b" x="850" y="475" text-anchor="middle">Heater (metal)</text>
+    <rect class="opt" x="20" y="450" width="120" height="56" rx="6"/>
+    <text class="t" x="80" y="472" text-anchor="middle">Thermostat †</text>
+    <text class="s" x="80" y="490" text-anchor="middle">+ redundant †</text>
+
+    <!-- UI and peripherals -->
+    <path class="w" d="M500,212 H540 V186 H760"/>
+    <rect class="blk" x="760" y="180" width="180" height="50" rx="6"/>
+    <text class="t b" x="850" y="210" text-anchor="middle">7" touch screen</text>
+    <path class="wd" d="M500,262 H545 V272 H760"/>
+    <rect class="opt" x="760" y="250" width="180" height="44" rx="6"/>
+    <text class="t" x="850" y="276" text-anchor="middle">Cloud (Wi-Fi)</text>
+    <path class="w" d="M720,332 H760"/>
+    <rect class="blk" x="760" y="310" width="180" height="44" rx="6"/>
+    <text class="t b" x="850" y="336" text-anchor="middle">Peristaltic pump †</text>
+    <path class="w" d="M720,392 H760"/>
+    <rect class="blk" x="760" y="370" width="180" height="44" rx="6"/>
+    <text class="t b" x="850" y="396" text-anchor="middle">Cup sensor †</text>
+    <text class="s" x="600" y="336">pump, cup →</text>
+
+    <!-- Leakage fix overlay -->
+    <g id="fix">
+      <rect class="e" x="574" y="104" width="142" height="48" rx="8"/>
+      <rect class="ef" x="736" y="52" width="18" height="26" rx="3"/>
+      <text class="et" x="760" y="108">cap across</text>
+      <text class="et" x="760" y="122">TC terminals</text>
+      <text class="et" x="590" y="166">leakage fix</text>
+    </g>
+
+    <!-- Legend -->
+    <path class="w" d="M180,548 H210"/><text class="s" x="216" y="552">power / signal</text>
+    <path class="wd" d="M340,548 H370"/><text class="s" x="376" y="552">wireless or to confirm (†)</text>
+    <rect x="600" y="541" width="14" height="14" fill="#fff7ed" stroke="#c2410c"/><text class="s" x="620" y="552">leakage fix (overlay)</text>
+  </svg>
+  </div>
+</template>
+<template id="pcb">
+  <div class="mt-3 bg-white border border-zinc-200 rounded-xl p-3 overflow-x-auto">
+  <svg viewBox="0 0 720 400" class="w-full min-w-[560px] h-auto" role="img" aria-labelledby="pcb-t pcb-d" font-family="Geist Mono, monospace" font-size="12">
+    <title id="pcb-t">Illustrative top view of the controller PCB</title>
+    <desc id="pcb-d">Simplified board outline with a mains-side area and a low-voltage area, connectors on the edges and main blocks in rough positions. Not the actual layout.</desc>
+    <defs><style>
+      .bd{fill:#f4f4f5;stroke:#18181b;stroke-width:2}
+      .cn{fill:#e4e4e7;stroke:#3f3f46;stroke-width:1.2}
+      .ic{fill:#fff;stroke:#3f3f46;stroke-width:1.2}
+      .t{fill:#18181b;font-size:11px}.s{fill:#52525b;font-size:10px}
+    </style></defs>
+    <rect class="bd" x="20" y="20" width="680" height="360" rx="12"/>
+    <path d="M300,20 V380" stroke="#71717a" stroke-width="1.5" stroke-dasharray="6 4"/>
+    <text class="s" x="160" y="40" text-anchor="middle">mains side</text>
+    <text class="s" x="500" y="40" text-anchor="middle">low-voltage side</text>
+    <rect class="cn" x="20" y="60" width="90" height="44"/><text class="t" x="65" y="86" text-anchor="middle">Mains in</text>
+    <rect class="ic" x="130" y="56" width="150" height="56"/><text class="t" x="205" y="80" text-anchor="middle">Fuse · varistor</text><text class="s" x="205" y="96" text-anchor="middle">CM choke · X cap</text>
+    <rect class="ic" x="130" y="130" width="150" height="56"/><text class="t" x="205" y="154" text-anchor="middle">AC-DC module</text><text class="s" x="205" y="170" text-anchor="middle">12 V, isolated</text>
+    <rect class="ic" x="130" y="206" width="70" height="44"/><text class="t" x="165" y="232" text-anchor="middle">SSR</text>
+    <rect class="ic" x="210" y="206" width="70" height="44"/><text class="t" x="245" y="232" text-anchor="middle">ACS712</text>
+    <rect class="cn" x="20" y="300" width="90" height="44"/><text class="t" x="65" y="326" text-anchor="middle">Heater</text>
+    <rect class="ic" x="130" y="300" width="150" height="40"/><text class="t" x="205" y="324" text-anchor="middle">Y cap earth–GND</text>
+    <rect class="ic" x="340" y="130" width="150" height="90"/><text class="t" x="415" y="179" text-anchor="middle">ESP32 module</text>
+    <rect class="ic" x="340" y="240" width="70" height="40"/><text class="t" x="375" y="264" text-anchor="middle">MOSFET</text>
+    <rect class="ic" x="420" y="240" width="70" height="40"/><text class="t" x="455" y="264" text-anchor="middle">MCP6001</text>
+    <rect class="ic" x="510" y="130" width="100" height="50"/><text class="t" x="560" y="159" text-anchor="middle">TC front-ends</text>
+    <rect class="cn" x="620" y="60" width="80" height="44"/><text class="t" x="660" y="80" text-anchor="middle">Display</text><text class="s" x="660" y="94" text-anchor="middle">7-inch</text>
+    <rect class="cn" x="620" y="130" width="80" height="50"/><text class="t" x="660" y="152" text-anchor="middle">TC × 2</text><text class="s" x="660" y="167" text-anchor="middle">terminals</text>
+    <rect class="cn" x="620" y="210" width="80" height="44"/><text class="t" x="660" y="236" text-anchor="middle">Pump</text>
+    <rect class="cn" x="620" y="280" width="80" height="44"/><text class="t" x="660" y="306" text-anchor="middle">Cup sensor</text>
+  </svg>
+  </div>
+</template>
+</body>
+</html>

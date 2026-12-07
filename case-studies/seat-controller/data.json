@@ -1,0 +1,966 @@
+{
+  "meta": {
+    "short": "Case study 2 · Ventilated seat controller",
+    "headerNote": "Retrospective write-up from project records."
+  },
+  "levels": [
+    {
+      "level": 0,
+      "fan": "Off",
+      "peltier": "Off"
+    },
+    {
+      "level": 1,
+      "fan": "Low",
+      "peltier": "Off"
+    },
+    {
+      "level": 2,
+      "fan": "Mid",
+      "peltier": "On"
+    },
+    {
+      "level": 3,
+      "fan": "High",
+      "peltier": "On"
+    }
+  ],
+  "timeline": [
+    {
+      "day": "Day 1 to Day 30",
+      "event": "Requirements and architecture."
+    },
+    {
+      "day": "Day 31 to Day 45",
+      "event": "Regulator and protection simulation and tests."
+    },
+    {
+      "day": "Day 46 to Day 50",
+      "event": "Schematic."
+    },
+    {
+      "day": "Day 51 to Day 62",
+      "event": "Routing."
+    },
+    {
+      "day": "Day 63 to Day 77",
+      "event": "Fabrication and assembly."
+    },
+    {
+      "day": "Day 78 to Day 80",
+      "event": "First-board bring-up."
+    },
+    {
+      "day": "Day 85",
+      "event": "Vehicle pilot, about 2 to 3 weeks."
+    },
+    {
+      "day": "Day 99",
+      "event": "Rectification of the pilot problems."
+    },
+    {
+      "day": "Day 100",
+      "event": "Handover, about 2 to 3 weeks."
+    }
+  ],
+  "fmea": [
+    {
+      "id": "F01",
+      "item": "Supply input",
+      "mode": "Reverse battery connection",
+      "effect": "Damage to the board",
+      "cause": "Wrong polarity at installation",
+      "S": 8,
+      "O": 3,
+      "D": 5,
+      "controls": "None on the board",
+      "action": "Confirm reverse-polarity protection; add it at the next revision if absent",
+      "owner": "Hardware lead"
+    },
+    {
+      "id": "F02",
+      "item": "Input protection",
+      "mode": "Surge above the buck's input rating",
+      "effect": "5 V or 3.3 V buck damaged; controller lost",
+      "cause": "The TVS can clamp above the buck's input rating",
+      "S": 8,
+      "O": 3,
+      "D": 6,
+      "controls": "SMAJ15A and a 33 V TVS. Both at the supply input, after the 15 A fuse.",
+      "action": "Add surge margin to the input protection",
+      "owner": "Hardware lead"
+    },
+    {
+      "id": "F03",
+      "item": "High-side switch output",
+      "mode": "Output short to ground",
+      "effect": "Overcurrent in a fan or Peltier branch",
+      "cause": "Wiring or load fault",
+      "S": 7,
+      "O": 3,
+      "D": 3,
+      "controls": "Switch built-in trip; firmware reading the current-sense output; inline branch fuses",
+      "action": "Keep both protections; log trips",
+      "owner": "Hardware lead"
+    },
+    {
+      "id": "F04",
+      "item": "High-side switch",
+      "mode": "Output stuck on",
+      "effect": "Fan or Peltier runs when commanded off",
+      "cause": "Switch internal failure",
+      "S": 8,
+      "O": 2,
+      "D": 6,
+      "controls": "15 A main fuse; ignition-triggered relays on the supply",
+      "action": "Firmware cross-check of the current-sense output against the commanded state",
+      "owner": "Hardware lead"
+    },
+    {
+      "id": "F05",
+      "item": "Current sense",
+      "mode": "Wrong current-sense reading",
+      "effect": "Firmware overcurrent protection acts late or falsely",
+      "cause": "Sense path or ADC fault",
+      "S": 7,
+      "O": 3,
+      "D": 6,
+      "controls": "Switch built-in trip works independently of the firmware reading",
+      "action": "Plausibility check of the reading against the commanded state",
+      "owner": "Hardware lead"
+    },
+    {
+      "id": "F06",
+      "item": "Fan or Peltier load",
+      "mode": "Open load",
+      "effect": "No cooling at the selected level",
+      "cause": "Disconnected or failed load",
+      "S": 4,
+      "O": 4,
+      "D": 6,
+      "controls": "The firmware flags a missing load when the IS reading is near zero with the output on.",
+      "action": "Use the current-sense output to flag open load",
+      "owner": "Hardware lead"
+    },
+    {
+      "id": "F07",
+      "item": "Firmware",
+      "mode": "Firmware hang",
+      "effect": "Outputs stay in their last state",
+      "cause": "No independent watchdog reset: the task watchdog logs but does not reset",
+      "S": 7,
+      "O": 3,
+      "D": 7,
+      "controls": "ESP-IDF default watchdogs; outputs default off on reset",
+      "action": "Enable the task-watchdog panic and feed it",
+      "owner": "Hardware lead"
+    },
+    {
+      "id": "F08",
+      "item": "BSS138 level shifters",
+      "mode": "Level shifter fault",
+      "effect": "Signal between 3.3 V and 5 V parts lost or stuck",
+      "cause": "Component failure",
+      "S": 5,
+      "O": 2,
+      "D": 6,
+      "controls": "The SPI lines to the MAX31865 pass through the level shifters.",
+      "action": "Define the safe state of each shifted signal",
+      "owner": "Hardware lead"
+    },
+    {
+      "id": "F09",
+      "item": "3.3 V rail",
+      "mode": "3.3 V rail lost",
+      "effect": "ESP32 stops",
+      "cause": "TPS62162 or supply fault",
+      "S": 6,
+      "O": 2,
+      "D": 5,
+      "controls": "Outputs default off on reset. Pull-down resistors hold the IN pins off when the ESP32 is unpowered.",
+      "action": "Confirm the switch inputs have a defined off state",
+      "owner": "Hardware lead"
+    },
+    {
+      "id": "F10",
+      "item": "Fan LC filter",
+      "mode": "LC filter fault",
+      "effect": "Fan control unstable again",
+      "cause": "Component failure",
+      "S": 5,
+      "O": 2,
+      "D": 6,
+      "controls": "LC filter at the fan input",
+      "action": "Include fan behaviour at each level in the end-of-line test",
+      "owner": "Hardware lead"
+    },
+    {
+      "id": "F11",
+      "item": "Vehicle supply connection",
+      "mode": "Parasitic battery drain",
+      "effect": "Battery flat overnight",
+      "cause": "Small continuous current with the vehicle off. Path found: the board was on an always-on fuse tap, so the ESP32 and regulators drew current with the ignition off.",
+      "S": 8,
+      "O": 2,
+      "D": 6,
+      "controls": "Ignition-triggered relays on the supply and on the chassis terminal",
+      "action": "Find the exact drain path; add a vehicle-off current test",
+      "owner": "Hardware lead"
+    },
+    {
+      "id": "F12",
+      "item": "Fan drive",
+      "mode": "Fan PWM ripple",
+      "effect": "Unstable fan control",
+      "cause": "5 kHz PWM switching on the fan supply",
+      "S": 5,
+      "O": 3,
+      "D": 5,
+      "controls": "LC filter at the fan input",
+      "action": "Check fan behaviour at every duty step",
+      "owner": "Hardware lead"
+    }
+  ],
+  "docs": {
+    "index": {
+      "title": "Ventilated seat controller: cooling, protection and a pilot battery drain",
+      "summary": "Overview.",
+      "intro": [
+        "Controller for an air-cooled ventilated seat. Cooling only, four levels, set by a switch or a Bluetooth app. The customer required automotive-qualified components. 10 units were built and piloted in a vehicle."
+      ],
+      "sections": [
+        {
+          "h": "My role",
+          "list": [
+            "I led the hardware.",
+            "Team: 3 people: hardware (me), one firmware and one mechanical engineer."
+          ]
+        },
+        {
+          "h": "Cooling levels",
+          "kind": "levels"
+        },
+        {
+          "h": "System in one paragraph",
+          "p": [
+            "An ESP32 module controls two smart high-side switches (BTS7008-1EPZ) with current-sense outputs: one for the fans, one for the Peltier modules. A TPS62163 buck makes 5 V and a TPS62162 buck makes 3.3 V. The board takes power from a vehicle fuse-box terminal through a 20 A fuse tap, with on-board inline fuses: 15 A main, 4 A per Peltier branch (two), 1 A per fan (two). The system current limit is 15 A. The fans run on 5 kHz PWM from the ESP32 LEDC peripheral with 8-bit duty; the Peltier modules are on or off. There is no closed-loop temperature control in the firmware."
+          ]
+        },
+        {
+          "h": "Pilot problems",
+          "list": [
+            "Fan control was unstable. Fixed by adding an LC filter at the fan input. Fan speed hunted and stalled at low duty.",
+            "The battery went flat overnight: a small continuous current flowed even when tapped from the fuse box. Fixed by adding ignition-triggered relays on the supply and on the chassis terminal. Path found: the board was on an always-on fuse tap, so the ESP32 and regulators drew current with the ignition off."
+          ]
+        },
+        {
+          "h": "Timeline",
+          "p": [
+            "Calendar days, approximate. Total 6 to 8 months. The remaining time was gaps and rectification."
+          ],
+          "kind": "timeline"
+        },
+        {
+          "h": "What I would improve",
+          "list": [
+            "Enable the task-watchdog panic and feed it.",
+            "Add surge margin to the input protection: the TVS can clamp above the buck's input rating.",
+            "Find the exact battery-drain path.",
+            "Add a closed-loop temperature option."
+          ]
+        },
+        {
+          "h": "Documents",
+          "kind": "docs"
+        }
+      ]
+    },
+    "block-diagram": {
+      "title": "Block diagram",
+      "summary": "Supply and protection, power tree, controller, output switches, loads, and the pilot fixes as an overlay.",
+      "sections": [
+        {
+          "kind": "svg"
+        },
+        {
+          "h": "Illustrative board view",
+          "kind": "pcb"
+        },
+        {
+          "h": "Text alternative",
+          "sections": [
+            {
+              "h": "Supply and protection",
+              "list": [
+                "Vehicle fuse-box terminal → 20 A fuse tap → board.",
+                "On board: 15 A main inline fuse; TVS protection (SMAJ15A and a 33 V TVS). Both at the supply input, after the 15 A fuse.",
+                "Chassis terminal provides the ground return."
+              ]
+            },
+            {
+              "h": "Power tree",
+              "list": [
+                "Vehicle 12 V → TPS62163 buck → 5 V. The MAX31865 temperature module is on the 5 V rail.",
+                "TPS62162 buck → 3.3 V for the ESP32. Both bucks are fed from the 12 V input.",
+                "5 V also feeds the buzzer; 3.3 V also feeds the RGB LED and encoder."
+              ]
+            },
+            {
+              "h": "Controller and I/O",
+              "list": [
+                "ESP32 module: Bluetooth link to the app, 5 kHz PWM for the fans, reads the current-sense outputs.",
+                "BSS138 level shifters between 3.3 V and 5 V signals. The SPI lines to the MAX31865 pass through the level shifters.",
+                "Rotary encoder, control switch, buzzer, RGB LED. The control switch is the rotary encoder's push switch.",
+                "MAX31865 temperature module. PT100 RTD measuring the seat surface temperature, used to limit Peltier cooling."
+              ]
+            },
+            {
+              "h": "Outputs",
+              "list": [
+                "Smart high-side switch A (BTS7008-1EPZ) → two fans, 1 A inline fuse each.",
+                "Smart high-side switch B (BTS7008-1EPZ) → two Peltier modules, 4 A inline fuse each.",
+                "Switch A drives the fans; switch B drives the Peltier modules.",
+                "The 5 kHz PWM drives the BTS7008 IN pin for the fans."
+              ]
+            },
+            {
+              "h": "Pilot fixes (overlay)",
+              "list": [
+                "LC filter at the fan input.",
+                "Ignition-triggered relays on the supply and on the chassis terminal."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "hld": {
+      "title": "High-level design",
+      "summary": "Purpose, scope, requirements and allocation, interfaces, power, protection, firmware safety behaviour, verification, risks.",
+      "sections": [
+        {
+          "h": "1. Purpose",
+          "p": [
+            "Describe the controller for an air-cooled ventilated seat at system level: cooling levels, power and protection, and how outputs behave on faults."
+          ]
+        },
+        {
+          "h": "2. Scope",
+          "list": [
+            "In scope: controller board, supply connection to the vehicle, fan and Peltier outputs, user controls, Bluetooth link.",
+            "Out of scope: the app, the seat mechanics and the fans and Peltier modules themselves."
+          ]
+        },
+        {
+          "h": "3. System requirements and allocation",
+          "table": {
+            "cols": [
+              "ID",
+              "Requirement",
+              "Source",
+              "Allocated to"
+            ],
+            "rows": [
+              [
+                "SR-01",
+                "Cooling only, levels 0 to 3: off; fan low; fan mid + Peltier; fan high + Peltier.",
+                "Product definition",
+                "ESP32 firmware, output switches"
+              ],
+              [
+                "SR-02",
+                "Control by a switch and a Bluetooth app.",
+                "Product definition",
+                "ESP32, user controls"
+              ],
+              [
+                "SR-03",
+                "Use automotive-qualified components.",
+                "Customer requirement",
+                "Component selection. This is a component-level requirement; no board-level qualification is claimed."
+              ],
+              [
+                "SR-04",
+                "Take power from a vehicle fuse-box terminal through a 20 A fuse tap; system current limit 15 A.",
+                "Product definition",
+                "Supply input, 15 A main fuse"
+              ],
+              [
+                "SR-05",
+                "Protect each branch: 4 A per Peltier branch, 1 A per fan.",
+                "Product definition",
+                "Inline fuses"
+              ],
+              [
+                "SR-06",
+                "Overcurrent protection by both the switch's built-in trip and firmware reading the current-sense output.",
+                "Design decision",
+                "BTS7008-1EPZ, ESP32 firmware"
+              ],
+              [
+                "SR-07",
+                "Outputs default off on reset.",
+                "Design decision",
+                "ESP32 firmware"
+              ],
+              [
+                "SR-08",
+                "No battery drain with the vehicle off.",
+                "Pilot finding",
+                "Ignition-triggered relays"
+              ],
+              [
+                "SR-09",
+                "No vehicle standards applied formally",
+                "-",
+                "-"
+              ]
+            ]
+          }
+        },
+        {
+          "h": "4. Interfaces",
+          "table": {
+            "cols": [
+              "ID",
+              "Interface",
+              "Between",
+              "Signals",
+              "Notes"
+            ],
+            "rows": [
+              [
+                "IF-01",
+                "Vehicle supply",
+                "Fuse-box terminal → board",
+                "12 V via 20 A fuse tap",
+                "Ignition-triggered relay added after the pilot"
+              ],
+              [
+                "IF-02",
+                "Chassis",
+                "Chassis terminal → board",
+                "Ground return",
+                "Ignition-triggered relay added after the pilot"
+              ],
+              [
+                "IF-03",
+                "Fans",
+                "Switch → two fans",
+                "Switched supply, 5 kHz PWM, 8-bit duty",
+                "1 A fuse each; LC filter at fan input. The 5 kHz PWM drives the BTS7008 IN pin for the fans."
+              ],
+              [
+                "IF-04",
+                "Peltier modules",
+                "Switch → two Peltier modules",
+                "On/off",
+                "4 A fuse each"
+              ],
+              [
+                "IF-05",
+                "Current sense",
+                "Switches → ESP32",
+                "Current-sense outputs",
+                "IS pin into a sense resistor, RC-filtered into an ESP32 ADC pin"
+              ],
+              [
+                "IF-06",
+                "Bluetooth",
+                "ESP32 ↔ app",
+                "BLE",
+                "-"
+              ],
+              [
+                "IF-07",
+                "User controls",
+                "Encoder, switch, buzzer, RGB LED ↔ ESP32",
+                "GPIO",
+                "The control switch is the rotary encoder's push switch."
+              ],
+              [
+                "IF-08",
+                "Temperature",
+                "MAX31865 ↔ ESP32",
+                "SPI through the BSS138 level shifters",
+                "MAX31865 on the 5 V rail"
+              ]
+            ]
+          }
+        },
+        {
+          "h": "5. Power architecture",
+          "list": [
+            "Vehicle 12 V through the 20 A fuse tap and the 15 A main fuse.",
+            "TPS62163 buck → 5 V; TPS62162 buck → 3.3 V. Both bucks are fed from the 12 V input.",
+            "Load branches switched by two BTS7008-1EPZ smart high-side switches.",
+            "Power budget: Not recorded"
+          ]
+        },
+        {
+          "h": "6. Protection strategy",
+          "table": {
+            "cols": [
+              "Hazard",
+              "Protection"
+            ],
+            "rows": [
+              [
+                "Overcurrent, whole system",
+                "15 A main fuse; 20 A fuse tap at the fuse box"
+              ],
+              [
+                "Overcurrent, per branch",
+                "Switch built-in trip; firmware current-sense check; 4 A and 1 A inline fuses"
+              ],
+              [
+                "Supply transients",
+                "SMAJ15A and a 33 V TVS. Both at the supply input, after the 15 A fuse."
+              ],
+              [
+                "Reverse battery",
+                "None on the board"
+              ],
+              [
+                "Battery drain with vehicle off",
+                "Ignition-triggered relays on the supply and on the chassis terminal (added after the pilot)"
+              ]
+            ]
+          }
+        },
+        {
+          "h": "7. Firmware safety behaviour",
+          "list": [
+            "ESP-IDF default watchdogs only: bootloader 9 s, interrupt 300 ms, task 5 s.",
+            "The task watchdog logs but does not reset.",
+            "Outputs default off on reset.",
+            "No closed-loop temperature control."
+          ]
+        },
+        {
+          "h": "8. Verification strategy",
+          "list": [
+            "Regulator and protection simulation and tests (Day 31 to Day 45). LTspice for the bucks and TVS, and a bench surge test.",
+            "First-board bring-up (Day 78 to Day 80).",
+            "Vehicle pilot of about 2 to 3 weeks.",
+            "After the fixes: bench test of all four cooling levels and an overnight battery current check in the vehicle."
+          ]
+        },
+        {
+          "h": "9. Risks",
+          "table": {
+            "cols": [
+              "Risk",
+              "Effect",
+              "Mitigation"
+            ],
+            "rows": [
+              [
+                "TVS can clamp above the buck's input rating",
+                "Buck damaged by a surge",
+                "Add surge margin to the input protection"
+              ],
+              [
+                "Task watchdog does not reset",
+                "A hang leaves outputs in their last state",
+                "Enable the task-watchdog panic and feed it"
+              ],
+              [
+                "Exact battery-drain path not known",
+                "Drain could return in other installations",
+                "Find the path; add a vehicle-off current test. Path found: the board was on an always-on fuse tap, so the ESP32 and regulators drew current with the ignition off."
+              ],
+              [
+                "Open-loop temperature",
+                "Cooling level does not track seat temperature",
+                "Add a closed-loop temperature option"
+              ]
+            ]
+          }
+        }
+      ]
+    },
+    "hdd": {
+      "title": "Hardware detailed design",
+      "summary": "Per-block function, interfaces, selection rationale, protection, firmware behaviour, recommended rules, test plan.",
+      "intro": [
+        "Methods and design intent only. Filter values are left out on purpose."
+      ],
+      "sections": [
+        {
+          "h": "B1. Supply input and protection",
+          "sections": [
+            {
+              "h": "Function",
+              "p": [
+                "Brings vehicle 12 V from a fuse-box terminal through a 20 A fuse tap, a 15 A main inline fuse and TVS protection."
+              ]
+            },
+            {
+              "h": "Parts",
+              "table": {
+                "cols": [
+                  "Part",
+                  "Role",
+                  "Notes"
+                ],
+                "rows": [
+                  [
+                    "20 A fuse tap",
+                    "Connection at the vehicle fuse box",
+                    "Off board"
+                  ],
+                  [
+                    "15 A inline fuse",
+                    "Main fuse; matches the 15 A system current limit",
+                    "On board"
+                  ],
+                  [
+                    "SMAJ15A",
+                    "TVS",
+                    "Both at the supply input, after the 15 A fuse."
+                  ],
+                  [
+                    "33 V TVS",
+                    "TVS",
+                    "SMAJ33A"
+                  ],
+                  [
+                    "Ignition-triggered relays",
+                    "Disconnect supply and chassis with the vehicle off",
+                    "Added after the pilot. Automotive 12 V relays, switched from an ignition-switched fuse."
+                  ]
+                ]
+              }
+            },
+            {
+              "h": "Selection rationale",
+              "p": [
+                "Customer requirement: automotive-qualified components. The BTS7008 switches are automotive-qualified; the TPS62162/TPS62163 used are the standard (non -Q1) parts and the ESP32 module is not automotive-qualified."
+              ]
+            }
+          ]
+        },
+        {
+          "h": "B2. Power: TPS62163 and TPS62162",
+          "sections": [
+            {
+              "h": "Function",
+              "p": [
+                "TPS62163 buck makes 5 V; TPS62162 buck makes 3.3 V. The MAX31865 temperature module is on the 5 V rail."
+              ]
+            },
+            {
+              "h": "Power budget",
+              "table": {
+                "cols": [
+                  "Rail",
+                  "Loads",
+                  "Current",
+                  "Source of value"
+                ],
+                "rows": [
+                  [
+                    "12 V",
+                    "Two fans, two Peltier modules, regulators",
+                    "Not recorded",
+                    "Not recorded"
+                  ],
+                  [
+                    "5 V",
+                    "MAX31865; 5 V also feeds the buzzer; 3.3 V also feeds the RGB LED and encoder.",
+                    "Not recorded",
+                    "Not recorded"
+                  ],
+                  [
+                    "3.3 V",
+                    "ESP32; 5 V also feeds the buzzer; 3.3 V also feeds the RGB LED and encoder.",
+                    "Not recorded",
+                    "Not recorded"
+                  ]
+                ]
+              }
+            },
+            {
+              "h": "Design note",
+              "p": [
+                "The TVS can clamp above the buck's input rating. The SMAJ15A clamps at 24.4 V at 16.4 A (datasheet), above the TPS6216x 17 V maximum recommended input."
+              ]
+            }
+          ]
+        },
+        {
+          "h": "B3. Controller: ESP32",
+          "sections": [
+            {
+              "h": "Function",
+              "p": [
+                "Runs the level logic, the Bluetooth link to the app, the fan PWM and the firmware overcurrent check."
+              ]
+            },
+            {
+              "h": "Firmware behaviour",
+              "table": {
+                "cols": [
+                  "Item",
+                  "Setting"
+                ],
+                "rows": [
+                  [
+                    "Fan PWM",
+                    "LEDC peripheral, 5 kHz, 8-bit duty"
+                  ],
+                  [
+                    "Peltier",
+                    "On or off only"
+                  ],
+                  [
+                    "Temperature control",
+                    "None (open loop)"
+                  ],
+                  [
+                    "Bootloader watchdog",
+                    "9 s (ESP-IDF default)"
+                  ],
+                  [
+                    "Interrupt watchdog",
+                    "300 ms (ESP-IDF default)"
+                  ],
+                  [
+                    "Task watchdog",
+                    "5 s (ESP-IDF default); logs, does not reset"
+                  ],
+                  [
+                    "Reset state",
+                    "Outputs default off"
+                  ]
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "h": "B4. Output switches: BTS7008-1EPZ (two)",
+          "sections": [
+            {
+              "h": "Function",
+              "p": [
+                "Two smart high-side switches with current-sense outputs: one for the fans, one for the Peltier modules. Switch A drives the fans; switch B drives the Peltier modules."
+              ]
+            },
+            {
+              "h": "Overcurrent protection",
+              "list": [
+                "Layer 1: the switch's built-in trip.",
+                "Layer 2: firmware reads the current-sense output and switches the channel off.",
+                "Layer 3: inline fuses, 1 A per fan and 4 A per Peltier branch."
+              ]
+            },
+            {
+              "h": "Open load",
+              "p": [
+                "The firmware flags a missing load when the IS reading is near zero with the output on."
+              ]
+            }
+          ]
+        },
+        {
+          "h": "B5. Fan drive and LC filter",
+          "sections": [
+            {
+              "h": "Function",
+              "p": [
+                "Two fans on 5 kHz PWM. The 5 kHz PWM drives the BTS7008 IN pin for the fans."
+              ]
+            },
+            {
+              "h": "Pilot fix",
+              "p": [
+                "Fan control was unstable. An LC filter at the fan input fixed it. Fan speed hunted and stalled at low duty."
+              ]
+            },
+            {
+              "h": "Design method",
+              "p": [
+                "Place the LC low-pass at the fan input so the fan sees a smoothed supply instead of the 5 kHz switched edges. Put the filter corner well below 5 kHz and check that it does not resonate near the PWM frequency. Check fan speed at every duty step."
+              ]
+            }
+          ]
+        },
+        {
+          "h": "B6. Peltier drive",
+          "sections": [
+            {
+              "h": "Function",
+              "p": [
+                "Two Peltier modules switched on or off, 4 A inline fuse each."
+              ]
+            }
+          ]
+        },
+        {
+          "h": "B7. Temperature and user I/O",
+          "sections": [
+            {
+              "h": "Function",
+              "list": [
+                "MAX31865 temperature module on the 5 V rail. PT100 RTD measuring the seat surface temperature, used to limit Peltier cooling.",
+                "BSS138 level shifters. The SPI lines to the MAX31865 pass through the level shifters.",
+                "Rotary encoder, control switch, buzzer, RGB LED. The control switch is the rotary encoder's push switch."
+              ]
+            }
+          ]
+        },
+        {
+          "h": "Recommended rules (not a record of what was fitted)",
+          "list": [
+            "Give every switched output a defined off state when the controller is unpowered or in reset.",
+            "Keep a margin between the TVS clamping voltage and the regulator's maximum input.",
+            "Feed and enable a resetting watchdog.",
+            "Measure the vehicle-off current on every installation."
+          ]
+        },
+        {
+          "h": "Test plan",
+          "table": {
+            "cols": [
+              "Test",
+              "Purpose",
+              "Method",
+              "Pass criterion"
+            ],
+            "rows": [
+              [
+                "Level check",
+                "SR-01",
+                "Step through levels 0 to 3 from the switch and the app",
+                "Fan and Peltier states match the level table"
+              ],
+              [
+                "Overcurrent",
+                "SR-06",
+                "Overload each branch",
+                "Channel switches off. BTS7008 internal current limit and thermal shutdown, plus a firmware threshold on the IS reading."
+              ],
+              [
+                "Reset state",
+                "SR-07",
+                "Reset the ESP32 with outputs on",
+                "Outputs off"
+              ],
+              [
+                "Vehicle-off current",
+                "SR-08",
+                "Measure supply current with ignition off",
+                "No limit specified"
+              ],
+              [
+                "Fan stability",
+                "Pilot fix",
+                "Run each fan level",
+                "Stable fan speed"
+              ]
+            ]
+          }
+        }
+      ]
+    },
+    "fmea": {
+      "title": "Design FMEA",
+      "summary": "12 failure modes with S, O, D and computed RPN.",
+      "intro": [
+        "Scores use a 1 to 10 scale for severity (S), occurrence (O) and detection (D)."
+      ],
+      "sections": [
+        {
+          "h": "Worksheet",
+          "kind": "fmea"
+        }
+      ]
+    },
+    "8d": {
+      "title": "8D report: battery drain in the vehicle pilot",
+      "summary": "D0 to D8 for the overnight battery drain.",
+      "sections": [
+        {
+          "h": "Timeline",
+          "table": {
+            "cols": [
+              "Day",
+              "Event"
+            ],
+            "rows": [
+              [
+                "Day 90",
+                "Battery found flat overnight during the vehicle pilot."
+              ],
+              [
+                "Day 99",
+                "Ignition-triggered relays added on the supply and on the chassis terminal."
+              ]
+            ]
+          }
+        },
+        {
+          "h": "D0. Prepare",
+          "p": [
+            "Trigger: battery flat overnight in the vehicle pilot. No emergency response was needed."
+          ]
+        },
+        {
+          "h": "D1. Team",
+          "list": [
+            "I led the hardware.",
+            "Team: 3 people: hardware (me), one firmware and one mechanical engineer."
+          ]
+        },
+        {
+          "h": "D2. Problem description",
+          "list": [
+            "What: the vehicle battery went flat overnight.",
+            "A small continuous current flowed even when the controller was tapped from the fuse box.",
+            "Where: vehicle pilot of the 10 built units. One vehicle showed the drain."
+          ]
+        },
+        {
+          "h": "D3. Containment",
+          "p": [
+            "The unit was disconnected overnight until the fix."
+          ]
+        },
+        {
+          "h": "D4. Root cause",
+          "p": [
+            "A small continuous current flowed with the vehicle off. Path found: the board was on an always-on fuse tap, so the ESP32 and regulators drew current with the ignition off."
+          ]
+        },
+        {
+          "h": "D5. Permanent corrective action",
+          "list": [
+            "Ignition-triggered relays on the supply and on the chassis terminal, so the board is disconnected when the ignition is off."
+          ]
+        },
+        {
+          "h": "D6. Implement and validate",
+          "list": [
+            "Relays fitted. Battery current measured with the ignition off: no drain."
+          ]
+        },
+        {
+          "h": "D7. Prevent recurrence",
+          "list": [
+            "Find the exact battery-drain path.",
+            "Measure the vehicle-off current as part of every installation (recommended).",
+            "Any accessory tapped from the fuse box is now switched from ignition."
+          ]
+        },
+        {
+          "h": "D8. Close",
+          "p": [
+            "Closed after the relay fix in the pilot."
+          ]
+        }
+      ]
+    }
+  }
+}

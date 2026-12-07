@@ -1,0 +1,1019 @@
+{
+  "meta": {
+    "short": "Case study 1 · Veterinary monitor EMC",
+    "headerNote": "Retrospective write-up from project records.",
+    "role": "Hardware lead: designed the main board, led the EMC investigation and designed the fixes.",
+    "team": "2 people: hardware (me) and one firmware engineer."
+  },
+  "clockMHz": 16,
+  "failures": [
+    {
+      "mhz": 30.26,
+      "path": "Broadband hump near 30 to 35 MHz; probably cable common-mode resonance."
+    },
+    {
+      "mhz": 30.85,
+      "path": "Broadband hump near 30 to 35 MHz; probably cable common-mode resonance."
+    },
+    {
+      "mhz": 32,
+      "path": "UART wires in the sensor-module harness."
+    },
+    {
+      "mhz": 128,
+      "path": "Mostly the main board itself."
+    },
+    {
+      "mhz": 160,
+      "path": "The sensor module's 12 V / GND pair."
+    }
+  ],
+  "timeline": [
+    {
+      "day": "Day 1",
+      "event": "Lab report: first radiated-emissions test failed at five frequencies."
+    },
+    {
+      "day": "Day 8",
+      "event": "In-house investigation finished; fix design written."
+    },
+    {
+      "day": "Day 20",
+      "event": "Re-test at the lab with the fixes fitted: passed radiated-emissions testing."
+    }
+  ],
+  "fmea": [
+    {
+      "id": "F01",
+      "item": "Sensor-module harness, UART TX/RX",
+      "mode": "UART wires radiate a clock harmonic (32 MHz seen)",
+      "effect": "Radiated-emissions test failure",
+      "cause": "16 MHz crystal harmonics coupled onto TX/RX; the harness acts as an antenna",
+      "S": 7,
+      "O": 3,
+      "D": 4,
+      "controls": "RC filter on both UART lines at the connector",
+      "action": "Keep the filter on a rigid adapter at the connector; include the harness in every bench pre-scan",
+      "owner": "Hardware lead"
+    },
+    {
+      "id": "F02",
+      "item": "Sensor-module harness, 12 V / GND pair",
+      "mode": "Supply pair radiates a clock harmonic (160 MHz seen)",
+      "effect": "Radiated-emissions test failure",
+      "cause": "Clock-harmonic current on the module supply pair",
+      "S": 7,
+      "O": 3,
+      "D": 4,
+      "controls": "Pi-filter on the module's 12 V supply",
+      "action": "Keep the filter at the connector; include the supply pair in every bench pre-scan",
+      "owner": "Hardware lead"
+    },
+    {
+      "id": "F03",
+      "item": "Main board",
+      "mode": "Board radiates a clock harmonic directly (128 MHz seen)",
+      "effect": "Radiated-emissions test failure",
+      "cause": "Clock harmonics radiated mostly from the main board",
+      "S": 7,
+      "O": 4,
+      "D": 5,
+      "controls": "CKOUT fuse off; crystal circuit assessed, no change",
+      "action": "Review clock routing and return paths at the next PCB revision",
+      "owner": "Hardware lead"
+    },
+    {
+      "id": "F04",
+      "item": "Harness and DC cable",
+      "mode": "Cable common-mode resonance (broadband hump near 30 to 35 MHz)",
+      "effect": "Radiated-emissions test failure",
+      "cause": "Common-mode current on attached cables",
+      "S": 7,
+      "O": 4,
+      "D": 5,
+      "controls": "Common-mode choke or clip-on ferrites on the harness and DC cable Clip-on ferrites were fitted on the module and EtCO2 cables.",
+      "action": "Fix cable length and routing in the build instructions",
+      "owner": "Hardware lead"
+    },
+    {
+      "id": "F05",
+      "item": "DC / charger cable",
+      "mode": "Single ferrite gives too little common-mode suppression",
+      "effect": "Emissions stay near the limit",
+      "cause": "One bead on the charger cable helped only a little",
+      "S": 6,
+      "O": 4,
+      "D": 5,
+      "controls": "Common-mode choke or clip-on ferrites on the DC cable Clip-on ferrites were fitted on the module and EtCO2 cables.",
+      "action": "Specify the ferrite part and position on the assembly drawing",
+      "owner": "Hardware lead"
+    },
+    {
+      "id": "F06",
+      "item": "Filter fitting method",
+      "mode": "Filters fitted on loose wires add loop area",
+      "effect": "Other harmonics get worse",
+      "cause": "Series resistors spliced into the UART wires",
+      "S": 7,
+      "O": 3,
+      "D": 6,
+      "controls": "Rule: filters go on a rigid adapter at the connector, not on loose wires",
+      "action": "Add the rule to the layout and cable rules and to the rework instructions",
+      "owner": "Hardware lead"
+    },
+    {
+      "id": "F07",
+      "item": "UART RC filter",
+      "mode": "Filter slows UART edges",
+      "effect": "Data errors on the 115200 baud link to the sensor module",
+      "cause": "RC corner set too low for the bit rate",
+      "S": 8,
+      "O": 3,
+      "D": 4,
+      "controls": "Long run at 115200 baud with the filter fitted: no data errors seen.",
+      "action": "Run a long-duration link error test at 115200 baud with the filter fitted",
+      "owner": "Hardware lead"
+    },
+    {
+      "id": "F08",
+      "item": "12 V pi-filter",
+      "mode": "Series element drops the module supply under load",
+      "effect": "Sensor module resets or misreads while the pump and valves run",
+      "cause": "Series element not sized for the module's peak current",
+      "S": 8,
+      "O": 3,
+      "D": 5,
+      "controls": "Module supply under pump and valve load not recorded.",
+      "action": "Scope the 12 V at the module during pump start and valve switching",
+      "owner": "Hardware lead"
+    },
+    {
+      "id": "F09",
+      "item": "ATmega2560 fuses",
+      "mode": "CKOUT fuse programmed by mistake",
+      "effect": "System clock driven onto a pin; emissions rise",
+      "cause": "Wrong fuse setting in production programming",
+      "S": 7,
+      "O": 2,
+      "D": 4,
+      "controls": "CKOUT off in the fuse settings",
+      "action": "Read back and verify the fuses in production test",
+      "owner": "Hardware lead"
+    },
+    {
+      "id": "F10",
+      "item": "Retrofit EMC parts",
+      "mode": "Clip-on ferrite or choke missing or moved in production",
+      "effect": "Shipped unit differs from the tested configuration",
+      "cause": "Fixes are add-on parts, not on the PCB (no respin)",
+      "S": 7,
+      "O": 4,
+      "D": 6,
+      "controls": "Add-on parts listed in the assembly instructions and checked at final inspection.",
+      "action": "Add the parts to the assembly instructions and the final inspection checklist",
+      "owner": "Hardware lead"
+    },
+    {
+      "id": "F11",
+      "item": "Optional EtCO2 UART3 (19200 baud)",
+      "mode": "Second UART cable radiates clock harmonics when the module is fitted",
+      "effect": "Radiated-emissions failure in the EtCO2 configuration",
+      "cause": "Same clock source; second cable as an antenna",
+      "S": 7,
+      "O": 3,
+      "D": 6,
+      "controls": "No filter on the board. The EtCO2 module was fitted during the test.",
+      "action": "Test the configuration with the EtCO2 module fitted",
+      "owner": "Hardware lead"
+    },
+    {
+      "id": "F12",
+      "item": "Regulators (TPS62163, TPS62162)",
+      "mode": "Switching noise adds to emissions",
+      "effect": "Raised emissions",
+      "cause": "Two buck converters from the same family (TPS62163, TPS62162); switching frequency of about 2.25 MHz (TI TPS6216x datasheet)",
+      "S": 6,
+      "O": 2,
+      "D": 5,
+      "controls": "Regulators assessed; no change needed",
+      "action": "Keep the regulators in the bench pre-scan at each design change",
+      "owner": "Hardware lead"
+    },
+    {
+      "id": "F13",
+      "item": "ESP32-WROOM-32E (own clock and radio)",
+      "mode": "Module clock or radio emissions not covered by the tested configuration",
+      "effect": "Radiated-emissions result may not represent units with the ESP32 active",
+      "cause": "ESP32 state during the test not recorded in this write-up",
+      "S": 7,
+      "O": 2,
+      "D": 6,
+      "controls": "Fitted, powered and with Wi-Fi on during the test.",
+      "action": "Record the ESP32 state (fitted, powered, radio on or off) in the test configuration",
+      "owner": "Hardware lead"
+    }
+  ],
+  "docs": {
+    "index": {
+      "title": "Radiated-emissions failure and fix on a veterinary patient monitor",
+      "summary": "Overview.",
+      "intro": [
+        "A DC-powered veterinary patient monitor failed its first radiated-emissions test at five frequencies. Bench work traced every narrowband failure to harmonics of one 16 MHz crystal, with the attached sensor-module harness as the path. Both boards were already built, so the fixes had to work without a PCB respin. After the fixes the unit passed radiated-emissions testing at the lab."
+      ],
+      "sections": [
+        {
+          "h": "My role",
+          "list": [
+            "Role: Hardware lead: designed the main board, led the EMC investigation and designed the fixes.",
+            "Team: 2 people: hardware (me) and one firmware engineer."
+          ]
+        },
+        {
+          "h": "System in one paragraph",
+          "p": [
+            "Main board with an ATmega2560 clocked from a 16 MHz crystal. A separate third-party sensor module (NIBP/ECG) with its own pump and valves connects over a 4-wire harness (12 V, GND, TX, RX); its UART runs at 115200 baud. An optional end-tidal CO2 module uses a second UART at 19200 baud. ECG patient leads plug into a connector. The product is battery powered via a bought-in charging module (not on this PCB); power reaches the main board as a 12 V input through a DC/charger jack, and the 12 V input also powers the NIBP pump. Li-Po pack, 3 × 3.7 V cells, 5000 mAh. Off-the-shelf 3S Li-Po charger board. The charging module output is wired to the 12 V input terminal block. A TPS62163 buck makes 5 V and a TPS62162 buck makes 3.3 V, both fed from 12 V. An ESP32-WROOM-32E on the main board drives a 3.5-inch TFT and talks to the ATmega2560 over a level-shifted UART."
+          ]
+        },
+        {
+          "h": "Test",
+          "p": [
+            "Radiated emissions, CISPR 11 Group 1 Class A, at 3 m, at an accredited lab."
+          ]
+        },
+        {
+          "h": "First-test failures",
+          "p": [
+            "The page computes the ratio to the 16 MHz clock from the frequency list in data.json."
+          ],
+          "kind": "failures"
+        },
+        {
+          "h": "Timeline",
+          "kind": "timeline"
+        },
+        {
+          "h": "Key lesson",
+          "p": [
+            "Filters go on a rigid adapter at the connector, not on loose wires. A first attempt with series resistors spliced into the UART wires helped a little but made other harmonics worse, because the splice added wire loop area."
+          ]
+        },
+        {
+          "h": "Documents",
+          "kind": "docs"
+        }
+      ]
+    },
+    "block-diagram": {
+      "title": "Block diagram",
+      "summary": "System blocks, power tree, interfaces, and the EMC add-ons as a separate overlay.",
+      "sections": [
+        {
+          "kind": "svg"
+        },
+        {
+          "h": "Illustrative board view",
+          "kind": "pcb"
+        },
+        {
+          "h": "Text alternative",
+          "sections": [
+            {
+              "h": "System blocks and interfaces",
+              "list": [
+                "The product is battery powered via a bought-in charging module (not on this PCB). Li-Po pack, 3 × 3.7 V cells, 5000 mAh. Off-the-shelf 3S Li-Po charger board.",
+                "A DC/charger input jack brings 12 V onto the main board. The charging module output is wired to the 12 V input terminal block.",
+                "Main board: ATmega2560 microcontroller (5 V) clocked from a 16 MHz crystal . Every narrowband failure was a harmonic of this crystal.",
+                "4-wire harness from the main board to the third-party NIBP/ECG sensor module: 12 V, GND, TX, RX. 12 V is taken straight from the input. The link uses ATmega2560 UART2 at 115200 baud. The module contains a pump and valves; the 12 V input powers the NIBP pump.",
+                "Optional end-tidal CO2 module: powered from 5 V, data on ATmega2560 UART3 at 19200 baud. No filter on this UART on the board.",
+                "ECG patient leads plug into a connector. The ECG leads connect to the sensor module, not the main board.",
+                "ESP32-WROOM-32E: drives the 3.5-inch TFT; linked to ATmega2560 UART1 through level shifters. It has its own module clock; no failure was traced to it.",
+                "INA219 current monitor with a shunt on the 12 V input."
+              ]
+            },
+            {
+              "h": "Power tree",
+              "list": [
+                "12 V input → TPS62163 buck → 5 V: ATmega2560, EtCO2 module supply, buzzer, status LED.",
+                "12 V input → TPS62162 buck → 3.3 V: ESP32, TFT display, INA219.",
+                "12 V also goes straight out on the sensor-module harness."
+              ]
+            },
+            {
+              "h": "EMC add-ons (overlay)",
+              "list": [
+                "RC filter on both UART lines (TX and RX) of the sensor-module harness.",
+                "Pi-filter on the sensor module's 12 V supply.",
+                "Common-mode choke or clip-on ferrites on the harness and on the DC cable. Clip-on ferrites were fitted on the module and EtCO2 cables.",
+                "ATmega2560 clock fuse setting: CKOUT off.",
+                "Regulators: two buck converters from the same family (TPS62163, TPS62162); switching frequency of about 2.25 MHz (TI TPS6216x datasheet). Assessed, no change.",
+                "Crystal circuit: assessed, no change.",
+                "Filters sit at the connector. The final filters sit on a rigid adapter at the connector."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "hld": {
+      "title": "High-level design (EMC scope)",
+      "summary": "Purpose, scope, requirements and allocation, interfaces, power, EMC and verification strategy, risks.",
+      "sections": [
+        {
+          "h": "1. Purpose",
+          "p": [
+            "Describe the monitor at system level as it relates to radiated emissions, and the strategy used to reach a pass on boards that were already built."
+          ]
+        },
+        {
+          "h": "2. Scope",
+          "list": [
+            "In scope: main board (ATmega2560, ESP32, power tree), sensor-module harness, optional EtCO2 UART link, 12 V input, power tree, EMC add-ons.",
+            "Out of scope: the internals of the third-party sensor module, the EtCO2 module, the battery and the bought-in charging module (not on this PCB); clinical algorithms; firmware other than the clock fuse setting."
+          ]
+        },
+        {
+          "h": "3. System requirements and allocation",
+          "table": {
+            "cols": [
+              "ID",
+              "Requirement",
+              "Source",
+              "Allocated to"
+            ],
+            "rows": [
+              [
+                "SR-01",
+                "Be battery powered via a bought-in charging module (not on this PCB), with a 12 V input to the main board through a DC/charger jack.",
+                "Product design",
+                "DC input, power tree"
+              ],
+              [
+                "SR-02",
+                "Provide a 5 V rail and a 3.3 V rail.",
+                "Product design",
+                "TPS62163 (5 V), TPS62162 (3.3 V)"
+              ],
+              [
+                "SR-03",
+                "Exchange data with the NIBP/ECG sensor module over UART at 115200 baud, through a 4-wire harness (12 V, GND, TX, RX).",
+                "Product design",
+                "ATmega2560, harness"
+              ],
+              [
+                "SR-04",
+                "Optionally exchange data with an EtCO2 module over a second UART at 19200 baud.",
+                "Product design",
+                "ATmega2560, EtCO2 link"
+              ],
+              [
+                "SR-05",
+                "Accept ECG patient leads on a connector.",
+                "Product design",
+                "Sensor module. The ECG leads connect to the sensor module, not the main board."
+              ],
+              [
+                "SR-06",
+                "Pass radiated-emissions testing to CISPR 11 Group 1 Class A at 3 m.",
+                "Test plan",
+                "All blocks; EMC add-ons"
+              ],
+              [
+                "SR-07",
+                "EMC fixes must not need a PCB respin (both boards already built).",
+                "Project constraint",
+                "EMC add-ons, firmware fuses"
+              ],
+              [
+                "SR-08",
+                "Reads ECG, SpO2, NIBP, temperature and EtCO2 and shows them on a 3.5-inch TFT, with SD card logging and over-the-air updates. Clinical accuracy is handled by the bought-in sensor module.",
+                "-",
+                "-"
+              ]
+            ]
+          }
+        },
+        {
+          "h": "4. Interfaces",
+          "table": {
+            "cols": [
+              "ID",
+              "Interface",
+              "Between",
+              "Signals",
+              "Rate",
+              "EMC treatment"
+            ],
+            "rows": [
+              [
+                "IF-01",
+                "DC input",
+                "Charging module (not on this PCB) → DC/charger jack → main board. The charging module output is wired to the 12 V input terminal block.",
+                "12 V, GND",
+                "DC",
+                "Common-mode choke or clip-on ferrite on the DC cable"
+              ],
+              [
+                "IF-02",
+                "Sensor-module harness",
+                "Main board ↔ NIBP/ECG module",
+                "12 V, GND, TX, RX",
+                "UART 115200 baud",
+                "RC filter on TX and RX; pi-filter on 12 V; common-mode choke or clip-on ferrite"
+              ],
+              [
+                "IF-03",
+                "EtCO2 link (optional)",
+                "Main board ↔ EtCO2 module",
+                "5 V, GND, TX, RX",
+                "UART 19200 baud",
+                "None on the board. The EtCO2 module was fitted during the test."
+              ],
+              [
+                "IF-04",
+                "ECG leads",
+                "Patient → sensor module",
+                "Handled inside the third-party module",
+                "-",
+                "None recorded"
+              ],
+              [
+                "IF-05",
+                "Controller link",
+                "ATmega2560 ↔ ESP32",
+                "TX, RX through level shifters",
+                "UART1 115200 baud",
+                "Internal to the main board"
+              ],
+              [
+                "IF-06",
+                "Display",
+                "ESP32 → 3.5-inch TFT",
+                "SPI",
+                "-",
+                "Internal to the main board"
+              ]
+            ]
+          }
+        },
+        {
+          "h": "5. Power architecture",
+          "list": [
+            "The product is battery powered via a bought-in charging module (not on this PCB). Li-Po pack, 3 × 3.7 V cells, 5000 mAh. Off-the-shelf 3S Li-Po charger board.",
+            "12 V input from the DC/charger jack. The charging module output is wired to the 12 V input terminal block.",
+            "TPS62163 buck makes 5 V from 12 V.",
+            "TPS62162 buck makes 3.3 V from 12 V.",
+            "The sensor module takes 12 V over the harness and runs its own pump and valves; the 12 V input powers the NIBP pump.",
+            "Rail loads and budget: Not recorded (see HDD)."
+          ]
+        },
+        {
+          "h": "6. EMC strategy",
+          "p": [
+            "Bench work traced every narrowband failure to one clock, the 16 MHz crystal, as the source, and the attached cables as the paths. The strategy treats each path at the point where it leaves the board, because the boards could not change."
+          ],
+          "table": {
+            "cols": [
+              "Element",
+              "Finding",
+              "Action"
+            ],
+            "rows": [
+              [
+                "Source: 16 MHz crystal",
+                "All narrowband failures are its harmonics",
+                "CKOUT fuse off; crystal circuit assessed, no change"
+              ],
+              [
+                "Path: UART wires",
+                "Carry the 32 MHz harmonic",
+                "RC filter on both UART lines at the connector"
+              ],
+              [
+                "Path: module 12 V / GND pair",
+                "Carries the 160 MHz harmonic",
+                "Pi-filter on the module 12 V supply"
+              ],
+              [
+                "Path: main board",
+                "128 MHz comes mostly from the board",
+                "Partly the UART RC filter and the cable common-mode parts; source side: CKOUT off; no layout change possible"
+              ],
+              [
+                "Path: harness and DC cable (common mode)",
+                "Broadband hump near 30 to 35 MHz, probably cable resonance",
+                "Common-mode choke or clip-on ferrites"
+              ],
+              [
+                "Regulators: two buck converters from the same family (TPS62163, TPS62162)",
+                "Assessed; switching frequency of about 2.25 MHz (TI TPS6216x datasheet)",
+                "No change"
+              ]
+            ]
+          }
+        },
+        {
+          "h": "7. Verification strategy",
+          "list": [
+            "Locate sources and paths on the bench with a scope, near-field probes and spectrum capture.",
+            "Check each fix on the bench before the lab. Each fix was checked with a near-field probe and spectrum analyser against the before-fix capture.",
+            "Check that the UART links still work with the filters fitted. Long run at 115200 baud with the filter fitted: no data errors seen.",
+            "Formal re-test at the accredited lab: passed radiated-emissions testing. Details are not shareable."
+          ]
+        },
+        {
+          "h": "8. Risks",
+          "table": {
+            "cols": [
+              "Risk",
+              "Effect",
+              "Mitigation"
+            ],
+            "rows": [
+              [
+                "Filters fitted on loose wires",
+                "Added loop area makes other harmonics worse (seen in the first attempt)",
+                "Filters on a rigid adapter at the connector"
+              ],
+              [
+                "RC filter too slow for 115200 baud",
+                "Data errors to the sensor module",
+                "Check edges on a scope; long-duration link test"
+              ],
+              [
+                "Pi-filter drops 12 V under pump/valve load",
+                "Module resets or misreads",
+                "Check the module supply under load"
+              ],
+              [
+                "Add-on parts left off in production",
+                "Shipped units differ from the tested unit",
+                "Assembly instructions and final inspection"
+              ],
+              [
+                "Untested configuration (EtCO2 fitted)",
+                "Emissions not covered by the test",
+                "The EtCO2 module was fitted during the test."
+              ],
+              [
+                "Untested configuration (ESP32 state)",
+                "ESP32 clock or radio emissions not covered by the test",
+                "Fitted, powered and with Wi-Fi on during the test."
+              ]
+            ]
+          }
+        }
+      ]
+    },
+    "hdd": {
+      "title": "Hardware detailed design (EMC scope)",
+      "summary": "Per-block function, interfaces, selection rationale, EMC cure methods, power budget, layout and cable rules, test plan.",
+      "intro": [
+        "Each EMC cure is described by method and design intent only. Component values and measured levels are left out on purpose."
+      ],
+      "sections": [
+        {
+          "h": "B1. Controller: ATmega2560 and 16 MHz crystal",
+          "sections": [
+            {
+              "h": "Function",
+              "p": [
+                "Runs the monitor firmware and talks to the sensor module and the optional EtCO2 module over two UARTs. The 16 MHz crystal is the clock behind every narrowband failure. A separate ESP32 (own module clock) drives the display; no failure was traced to it."
+              ]
+            },
+            {
+              "h": "Interfaces",
+              "table": {
+                "cols": [
+                  "Port",
+                  "Connects to",
+                  "Rate"
+                ],
+                "rows": [
+                  [
+                    "UART2",
+                    "Sensor-module harness TX/RX",
+                    "115200 baud"
+                  ],
+                  [
+                    "UART3",
+                    "Optional EtCO2 module",
+                    "19200 baud"
+                  ],
+                  [
+                    "UART1",
+                    "ESP32 (level-shifted)",
+                    "115200 baud"
+                  ],
+                  [
+                    "Clock",
+                    "16 MHz crystal",
+                    "16 MHz"
+                  ],
+                  [
+                    "Supply",
+                    "5 V rail",
+                    "-"
+                  ]
+                ]
+              }
+            },
+            {
+              "h": "Component selection rationale",
+              "p": [
+                "The ATmega2560 has 4 hardware UARTs and the design uses all four: programming, ESP32, sensor module and EtCO2. 16 MHz is its standard clock at 5 V."
+              ]
+            },
+            {
+              "h": "EMC measures",
+              "list": [
+                "CKOUT fuse off, so the system clock is not driven out on a port pin.",
+                "ESP32 (separate controller, own module clock and radio): Fitted, powered and with Wi-Fi on during the test.",
+                "Crystal circuit assessed; no change. The crystal is the harmonic source, but changing its circuit needed a PCB respin, so the fix filtered the cable paths and turned CKOUT off instead."
+              ]
+            }
+          ]
+        },
+        {
+          "h": "B2. Power tree: TPS62163 and TPS62162",
+          "sections": [
+            {
+              "h": "Function",
+              "p": [
+                "Turns the 12 V input into a 5 V rail (TPS62163 buck) and a 3.3 V rail (TPS62162 buck). Both converters take 12 V directly. An INA219 monitors the 12 V input current through a shunt."
+              ]
+            },
+            {
+              "h": "Interfaces",
+              "table": {
+                "cols": [
+                  "Rail",
+                  "Made by",
+                  "Fed from",
+                  "Feeds"
+                ],
+                "rows": [
+                  [
+                    "12 V",
+                    "DC/charger jack",
+                    "Bought-in charging module (not on this PCB). The charging module output is wired to the 12 V input terminal block.",
+                    "TPS62163; TPS62162; sensor-module harness; INA219 shunt"
+                  ],
+                  [
+                    "5 V",
+                    "TPS62163 buck",
+                    "12 V",
+                    "ATmega2560, EtCO2 module, buzzer, status LED"
+                  ],
+                  [
+                    "3.3 V",
+                    "TPS62162 buck",
+                    "12 V",
+                    "ESP32, 3.5-inch TFT, INA219"
+                  ]
+                ]
+              }
+            },
+            {
+              "h": "Component selection rationale",
+              "p": [
+                "3 to 17 V input and 1 A output, so they run directly from 12 V; the about 2.25 MHz switching allows small inductors (TI datasheet)."
+              ]
+            },
+            {
+              "h": "EMC measures",
+              "list": [
+                "Two buck converters from the same family (TPS62163 for 5 V, TPS62162 for 3.3 V); switching frequency of about 2.25 MHz (TI TPS6216x datasheet). Assessed; no change. The failing frequencies are exact multiples of 16 MHz, not of the regulators' switching frequency, so the regulators were ruled out."
+              ]
+            },
+            {
+              "h": "Power budget",
+              "table": {
+                "cols": [
+                  "Rail",
+                  "Loads",
+                  "Typical current",
+                  "Peak current",
+                  "Source of value"
+                ],
+                "rows": [
+                  [
+                    "12 V",
+                    "Main board input; sensor module incl. pump and valves",
+                    "Not recorded",
+                    "Not recorded",
+                    "Not recorded; total input current measured with the on-board INA219"
+                  ],
+                  [
+                    "5 V",
+                    "ATmega2560, EtCO2 module, buzzer, status LED",
+                    "Not recorded",
+                    "Not recorded",
+                    "Not recorded; total input current measured with the on-board INA219"
+                  ],
+                  [
+                    "3.3 V",
+                    "ESP32, 3.5-inch TFT, INA219",
+                    "Not recorded",
+                    "Not recorded",
+                    "Not recorded; total input current measured with the on-board INA219"
+                  ]
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "h": "B3. Sensor-module harness",
+          "sections": [
+            {
+              "h": "Function",
+              "p": [
+                "Carries power and UART data to the third-party NIBP/ECG module. The investigation showed the module is the path, not the source: the clock harmonics come from the main board and ride out on these wires."
+              ]
+            },
+            {
+              "h": "Interfaces",
+              "table": {
+                "cols": [
+                  "Wire",
+                  "Signal",
+                  "Harmonic carried",
+                  "Cure"
+                ],
+                "rows": [
+                  [
+                    "1",
+                    "12 V",
+                    "160 MHz (with GND)",
+                    "Pi-filter on the 12 V supply"
+                  ],
+                  [
+                    "2",
+                    "GND",
+                    "160 MHz (with 12 V)",
+                    "Common-mode choke or clip-on ferrite on the harness"
+                  ],
+                  [
+                    "3",
+                    "TX",
+                    "32 MHz",
+                    "RC filter"
+                  ],
+                  [
+                    "4",
+                    "RX",
+                    "32 MHz",
+                    "RC filter"
+                  ]
+                ]
+              }
+            },
+            {
+              "h": "Component selection rationale",
+              "p": [
+                "The module is a third-party part. Its harnesses land on 2-pin terminal blocks on the main board, chosen for easy field wiring and low cost."
+              ]
+            }
+          ]
+        },
+        {
+          "h": "B4. Optional EtCO2 link",
+          "sections": [
+            {
+              "h": "Function",
+              "p": [
+                "UART3 at 19200 baud to an optional end-tidal CO2 module, powered from 5 V."
+              ]
+            },
+            {
+              "h": "EMC measures",
+              "p": [
+                "No filter on this UART on the board. The EtCO2 module was fitted during the test."
+              ]
+            }
+          ]
+        },
+        {
+          "h": "B5. 12 V input and battery charging",
+          "sections": [
+            {
+              "h": "Function",
+              "p": [
+                "The product is battery powered via a bought-in charging module (not on this PCB). A DC/charger jack brings 12 V onto the main board; the 12 V input also powers the NIBP pump. Li-Po pack, 3 × 3.7 V cells, 5000 mAh. Off-the-shelf 3S Li-Po charger board. The charging module output is wired to the 12 V input terminal block."
+              ]
+            },
+            {
+              "h": "EMC measures",
+              "list": [
+                "A single ferrite bead on the charger cable helped only a little.",
+                "Final: common-mode choke or clip-on ferrite on the DC cable. Clip-on ferrites were fitted on the module and EtCO2 cables."
+              ]
+            }
+          ]
+        },
+        {
+          "h": "EMC cure design methods",
+          "table": {
+            "cols": [
+              "Cure",
+              "Targets",
+              "Design intent",
+              "Method"
+            ],
+            "rows": [
+              [
+                "RC low-pass on UART TX and RX",
+                "32 MHz on the UART wires",
+                "Pass the 115200 baud data; block the clock harmonics",
+                "Set the RC corner well above the data rate and well below the harmonics being treated. Place it at the connector so the filtered wire starts at the board edge. Confirm the edges on a scope with the filter fitted."
+              ],
+              [
+                "Pi-filter on module 12 V",
+                "160 MHz on the 12 V / GND pair",
+                "Stop clock-harmonic current leaving on the supply pair",
+                "Shunt-series-shunt at the connector, with short returns to the connector ground. Size the series element for the module's peak current with pump and valves running, and check the DC drop."
+              ],
+              [
+                "Common-mode choke or clip-on ferrite",
+                "Cable common-mode current; hump near 30 to 35 MHz",
+                "Raise common-mode impedance on the harness and DC cable",
+                "Pick the part from its impedance curve across the failing band. Fit it close to where the cable leaves the unit."
+              ],
+              [
+                "CKOUT fuse off",
+                "Clock on a port pin",
+                "Keep the clock off any pin",
+                "Set in the fuse settings used for programming."
+              ],
+              [
+                "Regulators (two same-family bucks: TPS62163, TPS62162)",
+                "Switching noise at the switching frequency of about 2.25 MHz (TI TPS6216x datasheet) and its harmonics",
+                "Confirm they are not a contributor",
+                "Assessed; no change."
+              ],
+              [
+                "Crystal circuit",
+                "Clock source strength",
+                "Confirm no change needed",
+                "Assessed; no change."
+              ]
+            ]
+          }
+        },
+        {
+          "h": "Recommended rules (not a record of what was fitted)",
+          "list": [
+            "Filters go on a rigid adapter at the connector, not on loose wires. Splicing parts into wires adds loop area and can make other harmonics worse.",
+            "Keep each signal wire next to its return to keep loop area small.",
+            "Fit common-mode parts where the cable leaves the board or enclosure.",
+            "Next PCB revision: provide filter footprints at the harness and DC connectors so no adapter is needed. No PCB revision is planned."
+          ]
+        },
+        {
+          "h": "Test plan",
+          "table": {
+            "cols": [
+              "Test",
+              "Purpose",
+              "Method",
+              "Pass criterion"
+            ],
+            "rows": [
+              [
+                "Near-field scan",
+                "Find sources and paths",
+                "Scope and near-field probes, spectrum capture on board and cables",
+                "Treated harmonics reduced against the before-fix capture"
+              ],
+              [
+                "UART link check",
+                "Filter does not break data",
+                "Long-duration run at 115200 baud with the filter fitted",
+                "No data errors seen over a long run at 115200 baud with the filter fitted."
+              ],
+              [
+                "Module supply under load",
+                "Pi-filter drop is acceptable",
+                "Scope the 12 V at the module during pump and valve operation",
+                "Module minimum supply voltage not recorded."
+              ],
+              [
+                "Fuse read-back",
+                "CKOUT stays off",
+                "Read the fuses back after programming",
+                "CKOUT off"
+              ],
+              [
+                "Radiated emissions",
+                "SR-06",
+                "CISPR 11 Group 1 Class A, 3 m, accredited lab",
+                "Passed radiated-emissions testing"
+              ]
+            ]
+          }
+        }
+      ]
+    },
+    "fmea": {
+      "title": "Design FMEA (EMC scope)",
+      "summary": "13 failure modes with S, O, D and computed RPN.",
+      "intro": [
+        "Scores use a 1 to 10 scale for severity (S), occurrence (O) and detection (D). Each row is grounded in a finding from the investigation."
+      ],
+      "sections": [
+        {
+          "h": "Worksheet",
+          "kind": "fmea"
+        }
+      ]
+    },
+    "8d": {
+      "title": "8D report: radiated-emissions failure",
+      "summary": "D0 to D8 with a Day 1 to Day N timeline.",
+      "sections": [
+        {
+          "h": "Timeline",
+          "kind": "timeline"
+        },
+        {
+          "h": "D0. Prepare",
+          "p": [
+            "Trigger: lab report of a failed first radiated-emissions test (Day 1). No emergency response was needed."
+          ]
+        },
+        {
+          "h": "D1. Team",
+          "list": [
+            "Role: Hardware lead: designed the main board, led the EMC investigation and designed the fixes.",
+            "Team: 2 people: hardware (me) and one firmware engineer."
+          ]
+        },
+        {
+          "h": "D2. Problem description",
+          "list": [
+            "What: radiated emissions above the limit at five frequencies: 30.26, 30.85, 32, 128 and 160 MHz.",
+            "Test: CISPR 11 Group 1 Class A, 3 m, accredited lab.",
+            "When: first lab test.",
+            "Product: DC-powered veterinary patient monitor with a separate third-party sensor module on a 4-wire harness."
+          ]
+        },
+        {
+          "h": "D3. Containment",
+          "p": [
+            "No interim containment was needed."
+          ]
+        },
+        {
+          "h": "D4. Root cause",
+          "p": [
+            "Method: scope, near-field probes and spectrum capture on the bench."
+          ],
+          "list": [
+            "All narrowband failures are harmonics of the 16 MHz crystal: one clock behind all of them.",
+            "The sensor module is the path, not the source.",
+            "The UART wires carry 32 MHz. The module's 12 V / GND pair carries 160 MHz.",
+            "128 MHz comes mostly from the main board.",
+            "The broadband hump near 30 to 35 MHz is probably cable common-mode resonance.",
+            "Ruled out or weak: a single ferrite bead on the charger cable helped only a little.",
+            "A first fix (series resistors spliced into the UART wires) helped a little and made other harmonics worse, because it added wire loop area."
+          ]
+        },
+        {
+          "h": "D5. Permanent corrective actions",
+          "p": [
+            "Fix design written by Day 8. Both boards were already built, so no PCB respin."
+          ],
+          "list": [
+            "RC filter on both UART lines.",
+            "Pi-filter on the module's 12 V supply.",
+            "Common-mode choke or clip-on ferrites on the harness and DC cable. Clip-on ferrites were fitted on the module and EtCO2 cables.",
+            "Clock fuse setting: CKOUT off.",
+            "Regulators (two same-family bucks, TPS62163 and TPS62162) assessed: no change. Crystal circuit assessed: no change."
+          ]
+        },
+        {
+          "h": "D6. Implement and validate",
+          "list": [
+            "Fixes fitted to the built boards. The final filters sit on a rigid adapter at the connector.",
+            "Re-test at the lab: passed radiated-emissions testing. Details are not shareable.",
+            "Re-test day: Day 20"
+          ]
+        },
+        {
+          "h": "D7. Prevent recurrence",
+          "list": [
+            "Rule: filters go on a rigid adapter at the connector, not on loose wires.",
+            "Rule added to the HDD layout and cable rules.",
+            "New boards get filter footprints at every external cable connector."
+          ]
+        },
+        {
+          "h": "D8. Close",
+          "p": [
+            "Closed after the re-test pass."
+          ]
+        }
+      ]
+    }
+  }
+}

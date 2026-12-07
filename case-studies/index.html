@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Case studies · Avichal Chaturvedi</title>
+  <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="assets/cs.js"></script>
+</head>
+<body class="text-zinc-900 font-sans antialiased">
+  <header class="border-b border-zinc-200/80 bg-white/90 backdrop-blur sticky top-0 z-40">
+    <div class="max-w-5xl mx-auto px-6 h-14 flex items-center justify-between gap-4">
+      <a href="../index.html" class="font-bold text-sm tracking-tight text-zinc-950 flex items-center gap-2"><span class="w-2.5 h-2.5 bg-zinc-900 rounded-sm"></span>Avichal Chaturvedi</a>
+      <a href="../index.html#projects" class="text-xs font-mono text-zinc-600 hover:text-zinc-950">Projects</a>
+    </div>
+  </header>
+  <main class="max-w-5xl mx-auto px-6 py-10">
+    <p class="font-mono text-xs text-zinc-600 border border-dashed border-zinc-300 bg-white rounded px-3 py-2">Retrospective write-up from project records.</p>
+    <p class="font-mono text-xs text-zinc-400 uppercase tracking-widest mt-8">Engineering documentation</p>
+    <h1 class="text-2xl sm:text-3xl font-bold text-zinc-950 mt-1">Case studies</h1>
+    <p class="mt-3 text-zinc-700">Sanitised write-ups of past projects: block diagram, HLD, HDD, FMEA and 8D for each.</p>
+    <ul class="mt-8 grid gap-4">
+      <li><a href="vet-monitor-emc/index.html" class="block bg-white border border-zinc-200 rounded-xl p-6 hover:border-zinc-900 transition">
+        <span class="font-mono text-xs text-zinc-400">CASE STUDY 1 · EMC</span>
+        <span class="block text-lg font-bold mt-1">Radiated-emissions failure and fix on a veterinary patient monitor</span>
+        <span class="block text-sm text-zinc-600 mt-2">Failed the first radiated-emissions test at five frequencies; traced to 16 MHz crystal harmonics leaving on the sensor-module harness; fixed without a PCB respin and passed radiated-emissions testing.</span>
+      </a></li>
+      <li><a href="seat-controller/index.html" class="block bg-white border border-zinc-200 rounded-xl p-6 hover:border-zinc-900 transition">
+        <span class="font-mono text-xs text-zinc-400">CASE STUDY 2 · AUTOMOTIVE</span>
+        <span class="block text-lg font-bold mt-1">Ventilated seat controller: cooling, protection and a pilot battery drain</span>
+        <span class="block text-sm text-zinc-600 mt-2">Four cooling levels from a switch or a Bluetooth app; two smart high-side switches with layered overcurrent protection; 10 units piloted in a vehicle, where a fan-control instability and an overnight battery drain were fixed.</span>
+      </a></li>
+      <li><a href="tea-dispenser/index.html" class="block bg-white border border-zinc-200 rounded-xl p-6 hover:border-zinc-900 transition">
+        <span class="font-mono text-xs text-zinc-400">CASE STUDY 3 · MAINS APPLIANCE</span>
+        <span class="block text-lg font-bold mt-1">Commercial tea dispenser: stable temperature on a mains-heated machine</span>
+        <span class="block text-sm text-zinc-600 mt-2">Cloud-connected dispenser with layered over-temperature protection; leakage from a metal heater disturbed the thermocouple until the input was filtered and given a defined earth path.</span>
+      </a></li>
+    </ul>
+  </main>
+</body>
+</html>

@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Case study 1 · Veterinary monitor EMC</title>
+  <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="../assets/calc.js"></script>
+  <script src="../assets/cs.js"></script>
+</head>
+<body data-doc="block-diagram">
+  <noscript>Retrospective write-up from project records. This page is rendered from data.json and needs JavaScript.</noscript>
+<template id="static">
+  <label class="mt-6 inline-flex items-center gap-2 font-mono text-sm">
+    <input type="checkbox" checked onchange="document.getElementById('emc').style.display = this.checked ? '' : 'none'">
+    Show EMC add-ons overlay
+  </label>
+  <div class="mt-3 bg-white border border-zinc-200 rounded-xl p-3 overflow-x-auto">
+  <svg viewBox="0 0 960 500" class="w-full min-w-[640px] h-auto" role="img" aria-labelledby="bd-t bd-d" font-family="Geist Mono, monospace" font-size="12">
+    <title id="bd-t">Block diagram of the monitor with power tree, interfaces and EMC add-ons</title>
+    <desc id="bd-d">The full text alternative follows the diagram.</desc>
+    <defs><style>
+      .blk{fill:#fff;stroke:#18181b;stroke-width:1.5}
+      .opt{fill:#fff;stroke:#71717a;stroke-width:1.5;stroke-dasharray:5 4}
+      .w{fill:none;stroke:#18181b;stroke-width:1.5}
+      .wd{fill:none;stroke:#71717a;stroke-width:1.5;stroke-dasharray:5 4}
+      .t{fill:#18181b}.s{fill:#52525b;font-size:11px}.b{font-weight:600}
+      .e{fill:none;stroke:#c2410c;stroke-width:2}.et{fill:#c2410c;font-size:11px;font-weight:600}
+    </style></defs>
+
+    <!-- DC input -->
+    <rect class="opt" x="20" y="20" width="130" height="44" rx="6"/>
+    <text class="s" x="85" y="38" text-anchor="middle">battery + bought-in</text>
+    <text class="s" x="85" y="53" text-anchor="middle">charger (off-PCB) †</text>
+    <path class="wd" d="M85,64 V80"/>
+    <rect class="blk" x="20" y="80" width="130" height="56" rx="6"/>
+    <text class="t b" x="85" y="104" text-anchor="middle">DC / charger</text>
+    <text class="s" x="85" y="122" text-anchor="middle">jack · 12 V in</text>
+    <text class="s" x="20" y="190">12 V also powers</text><text class="s" x="20" y="204">the NIBP pump</text>
+
+    <!-- Main board -->
+    <rect x="220" y="30" width="420" height="390" rx="10" fill="#fafafa" stroke="#18181b" stroke-width="1.5"/>
+    <text class="t b" x="236" y="54">Main board</text>
+
+    <!-- 12 V bus: jack -> board -> harness -->
+    <path class="w" d="M150,108 H630 V150 H780"/>
+    <text class="s" x="440" y="100">12 V</text>
+    <path class="w" d="M335,108 V140"/>
+    <rect class="blk" x="250" y="140" width="170" height="56" rx="6"/>
+    <text class="t b" x="335" y="163" text-anchor="middle">TPS62163</text>
+    <text class="s" x="335" y="181" text-anchor="middle">buck → 5 V</text>
+    <path class="w" d="M240,108 V258 H250"/>
+    <rect class="blk" x="250" y="230" width="170" height="56" rx="6"/>
+    <text class="t b" x="335" y="253" text-anchor="middle">TPS62162</text>
+    <text class="s" x="335" y="271" text-anchor="middle">buck → 3.3 V</text>
+    <text class="s" x="250" y="301">5 V → MCU, EtCO2</text><text class="s" x="250" y="314">3.3 V → ESP32, TFT</text>
+    <rect class="blk" x="250" y="356" width="170" height="50" rx="6"/>
+    <text class="t b" x="335" y="378" text-anchor="middle">ESP32</text>
+    <text class="s" x="335" y="395" text-anchor="middle">drives 3.5" TFT</text>
+    <path class="w" d="M420,381 H436 V255 H450"/>
+    <text class="s" x="442" y="404">UART1 to ESP32 (level-shifted)</text>
+
+    <!-- MCU + crystal -->
+    <rect class="blk" x="450" y="200" width="160" height="70" rx="6"/>
+    <text class="t b" x="530" y="230" text-anchor="middle">ATmega2560</text>
+    <text class="s" x="530" y="248" text-anchor="middle">MCU · 3 × UART</text>
+    <path class="w" d="M530,270 V320"/>
+    <rect class="blk" x="450" y="320" width="160" height="44" rx="6"/>
+    <text class="t b" x="530" y="346" text-anchor="middle">16 MHz crystal</text>
+
+    <!-- 4-wire harness to sensor module -->
+    <path class="w" d="M620,166 H780"/>
+    <path class="w" d="M610,225 H618 V182 H780"/>
+    <path class="w" d="M610,240 H626 V198 H780"/>
+    <text class="s" x="940" y="120" text-anchor="end">4-wire harness · UART2 115200</text>
+    <text class="s" x="752" y="147">12V</text><text class="s" x="752" y="163">GND</text>
+    <text class="s" x="752" y="179">TX</text><text class="s" x="752" y="195">RX</text>
+    <rect class="blk" x="780" y="130" width="160" height="90" rx="6"/>
+    <text class="t b" x="860" y="154" text-anchor="middle">Sensor module</text>
+    <text class="s" x="860" y="171" text-anchor="middle">NIBP / ECG</text><text class="s" x="860" y="187" text-anchor="middle">third-party</text>
+    <text class="s" x="860" y="203" text-anchor="middle">pump + valves</text>
+
+    <!-- ECG connector (location to confirm) -->
+    <path class="wd" d="M860,220 V250"/>
+    <rect class="opt" x="780" y="250" width="160" height="44" rx="6"/>
+    <text class="t" x="860" y="276" text-anchor="middle">ECG lead connector †</text>
+
+    <!-- Optional EtCO2 on second UART -->
+    <path class="wd" d="M610,258 H660 V370 H780"/>
+    <text class="s" x="668" y="362">UART3 19200</text><text class="s" x="668" y="386">5 V supply</text>
+    <rect class="opt" x="780" y="340" width="160" height="60" rx="6"/>
+    <text class="t b" x="860" y="366" text-anchor="middle">EtCO2 module</text>
+    <text class="s" x="860" y="384" text-anchor="middle">optional</text>
+
+    <!-- EMC add-ons overlay -->
+    <g id="emc">
+      <rect x="650" y="138" width="60" height="70" rx="4" fill="#fff7ed" stroke="#c2410c" stroke-dasharray="3 3"/>
+      <rect class="e" x="664" y="144" width="32" height="12" fill="#fff"/><text class="et" x="680" y="154" text-anchor="middle">π</text>
+      <rect class="e" x="664" y="176" width="32" height="28" fill="#fff"/><text class="et" x="680" y="194" text-anchor="middle">RC</text>
+      <text class="et" x="650" y="226">filters at</text><text class="et" x="650" y="239">connector</text>
+      <ellipse class="e" cx="740" cy="174" rx="9" ry="34"/>
+      <text class="et" x="700" y="82">CM choke /</text><text class="et" x="700" y="95">ferrite</text>
+      <path class="e" d="M730,98 L738,138"/>
+      <ellipse class="e" cx="185" cy="108" rx="8" ry="16"/>
+      <text class="et" x="150" y="150">CM choke /</text><text class="et" x="150" y="163">ferrite</text>
+      <rect x="452" y="174" width="86" height="20" rx="3" fill="#fff7ed" stroke="#c2410c"/>
+      <text class="et" x="495" y="188" text-anchor="middle">CKOUT off</text>
+      <text class="et" x="250" y="326">2 × same-family buck:</text><text class="et" x="250" y="339">assessed, no change</text>
+      <text class="et" x="450" y="382">assessed, no change</text>
+    </g>
+
+    <!-- Legend -->
+    <path class="w" d="M20,450 H60"/><text class="s" x="68" y="454">power / signal</text>
+    <path class="wd" d="M190,450 H230"/><text class="s" x="238" y="454">optional or to confirm (†)</text>
+    <rect x="440" y="443" width="14" height="14" fill="#fff7ed" stroke="#c2410c"/><text class="s" x="462" y="454">EMC add-on (overlay)</text>
+    <text class="s" x="20" y="480">† see the text alternative and Open items below</text>
+  </svg>
+  </div>
+</template>
+<template id="pcb">
+  <div class="mt-3 bg-white border border-zinc-200 rounded-xl p-3 overflow-x-auto">
+  <svg viewBox="0 0 720 420" class="w-full min-w-[560px] h-auto" role="img" aria-labelledby="pcb-t pcb-d" font-family="Geist Mono, monospace" font-size="12">
+    <title id="pcb-t">Illustrative top view of the main board</title>
+    <desc id="pcb-d">Simplified board outline with connectors on the edges and the main blocks in rough positions. Not the actual layout.</desc>
+    <defs><style>
+      .bd{fill:#f4f4f5;stroke:#18181b;stroke-width:2}
+      .cn{fill:#e4e4e7;stroke:#3f3f46;stroke-width:1.2}
+      .ic{fill:#fff;stroke:#3f3f46;stroke-width:1.2}
+      .t{fill:#18181b;font-size:11px}.s{fill:#52525b;font-size:10px}
+    </style></defs>
+    <rect class="bd" x="20" y="20" width="680" height="380" rx="12"/>
+    <rect class="cn" x="20" y="50" width="96" height="40"/><text class="t" x="68" y="74" text-anchor="middle">12 V in</text>
+    <rect class="cn" x="604" y="50" width="96" height="40"/><text class="t" x="652" y="68" text-anchor="middle">Module</text><text class="s" x="652" y="82" text-anchor="middle">12 V, GND</text>
+    <rect class="cn" x="604" y="100" width="96" height="40"/><text class="t" x="652" y="118" text-anchor="middle">Module</text><text class="s" x="652" y="132" text-anchor="middle">TX, RX</text>
+    <rect class="cn" x="604" y="170" width="96" height="40"/><text class="t" x="652" y="188" text-anchor="middle">EtCO2</text><text class="s" x="652" y="202" text-anchor="middle">5 V, GND</text>
+    <rect class="cn" x="604" y="220" width="96" height="40"/><text class="t" x="652" y="238" text-anchor="middle">EtCO2</text><text class="s" x="652" y="252" text-anchor="middle">TX, RX</text>
+    <rect class="cn" x="200" y="20" width="200" height="34"/><text class="t" x="300" y="41" text-anchor="middle">3.5" TFT connector</text>
+    <rect class="cn" x="430" y="20" width="110" height="34"/><text class="t" x="485" y="41" text-anchor="middle">Prog. headers</text>
+    <rect class="ic" x="140" y="110" width="130" height="44"/><text class="t" x="205" y="129" text-anchor="middle">TPS62163</text><text class="s" x="205" y="144" text-anchor="middle">5 V buck</text>
+    <rect class="ic" x="140" y="170" width="130" height="44"/><text class="t" x="205" y="189" text-anchor="middle">TPS62162</text><text class="s" x="205" y="204" text-anchor="middle">3.3 V buck</text>
+    <rect class="ic" x="140" y="230" width="130" height="40"/><text class="t" x="205" y="254" text-anchor="middle">INA219</text>
+    <rect class="ic" x="330" y="120" width="170" height="110"/><text class="t" x="415" y="170" text-anchor="middle">ATmega2560</text>
+    <rect class="ic" x="350" y="244" width="130" height="30"/><text class="s" x="415" y="263" text-anchor="middle">16 MHz crystal</text>
+    <rect class="ic" x="300" y="300" width="160" height="70"/><text class="t" x="380" y="340" text-anchor="middle">ESP32 module</text>
+    <rect class="cn" x="40" y="330" width="230" height="50"/><text class="t" x="155" y="352" text-anchor="middle">5 push buttons</text><text class="s" x="155" y="368" text-anchor="middle">plus buzzer and status LED</text>
+  </svg>
+  </div>
+</template>
+</body>
+</html>

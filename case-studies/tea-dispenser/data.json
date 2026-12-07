@@ -1,0 +1,769 @@
+{
+  "meta": {
+    "short": "Case study 3 · Commercial tea dispenser",
+    "headerNote": "Retrospective write-up from project records."
+  },
+  "timeline": [
+    {
+      "day": "Day 1 to Day 90",
+      "event": "Architecture, HLD and HDD, PCB design, LLD reviews."
+    },
+    {
+      "day": "Day 91 to about Day 455",
+      "event": "Pilot of about one year, including piping, mechanical and electronics testing."
+    }
+  ],
+  "fmea": [
+    {
+      "id": "F01",
+      "item": "Solid-state relay (CX240D5)",
+      "mode": "SSR shorted",
+      "effect": "Heater stuck on; over-temperature",
+      "cause": "SSR failure",
+      "S": 10,
+      "O": 3,
+      "D": 5,
+      "controls": "Over-temperature thermocouple; thermostat; redundant mechanism. Built.",
+      "action": "Make sure at least one over-temperature path removes heater power without the SSR",
+      "owner": "Lead engineer"
+    },
+    {
+      "id": "F02",
+      "item": "Heater",
+      "mode": "Heater open",
+      "effect": "No heating; no tea at temperature",
+      "cause": "Element failure",
+      "S": 4,
+      "O": 3,
+      "D": 4,
+      "controls": "Hall-effect current sensor (ACS712) in the heater path. The firmware checks heater current via the ACS712.",
+      "action": "Flag no current while the heater is commanded on",
+      "owner": "Lead engineer"
+    },
+    {
+      "id": "F03",
+      "item": "Thermocouple",
+      "mode": "Thermocouple open or noisy",
+      "effect": "Wrong temperature; poor control or missed over-temperature",
+      "cause": "Sensor, wiring or noise",
+      "S": 8,
+      "O": 4,
+      "D": 4,
+      "controls": "Second thermocouple for over-temperature; capacitor across the thermocouple terminals. The front-end IC flags an open thermocouple and the firmware turns the heater off.",
+      "action": "Treat an open or implausible reading as a fault and switch the heater off",
+      "owner": "Lead engineer"
+    },
+    {
+      "id": "F04",
+      "item": "Thermocouple measurement",
+      "mode": "Leakage voltage disturbs the thermocouple reading",
+      "effect": "Unstable or wrong temperature",
+      "cause": "Metal heater in contact with the container",
+      "S": 7,
+      "O": 4,
+      "D": 5,
+      "controls": "Capacitor across the thermocouple terminals; Y capacitor between earth and GND",
+      "action": "Keep the fix in the design rules; check readings with the heater on",
+      "owner": "Lead engineer"
+    },
+    {
+      "id": "F05",
+      "item": "ESP32 controller",
+      "mode": "MCU hang",
+      "effect": "Heater output stays in its last state",
+      "cause": "Firmware fault",
+      "S": 9,
+      "O": 3,
+      "D": 6,
+      "controls": "Thermostat; redundant mechanism. ESP-IDF default task watchdog (5 s).",
+      "action": "Over-temperature protection that does not depend on the MCU",
+      "owner": "Lead engineer"
+    },
+    {
+      "id": "F06",
+      "item": "Heater and container",
+      "mode": "Dry running",
+      "effect": "Overheating",
+      "cause": "No water in the container",
+      "S": 9,
+      "O": 3,
+      "D": 5,
+      "controls": "Tank water-level sensor blocks heating when empty.",
+      "action": "Add or confirm a dry-run check",
+      "owner": "Lead engineer"
+    },
+    {
+      "id": "F07",
+      "item": "Cup-presence sensor",
+      "mode": "False reading",
+      "effect": "Dispense without a cup, or no dispense",
+      "cause": "Sensor fault or contamination",
+      "S": 6,
+      "O": 4,
+      "D": 5,
+      "controls": "IR sensor; the reading must be stable before dispensing.",
+      "action": "Define the sensor's safe state",
+      "owner": "Lead engineer"
+    },
+    {
+      "id": "F08",
+      "item": "Y capacitor (earth to GND)",
+      "mode": "Leakage current against the appliance limit",
+      "effect": "Touch-current limit exceeded",
+      "cause": "Y capacitor value and mains conditions",
+      "S": 8,
+      "O": 2,
+      "D": 4,
+      "controls": "Leakage current not yet measured against the limit.",
+      "action": "Measure leakage current on the final configuration",
+      "owner": "Lead engineer"
+    },
+    {
+      "id": "F09",
+      "item": "Peristaltic pump",
+      "mode": "Dosing drift",
+      "effect": "Wrong tea strength",
+      "cause": "Tube wear or speed drift",
+      "S": 4,
+      "O": 5,
+      "D": 5,
+      "controls": "Timed dispense measured with a measuring cylinder.",
+      "action": "Periodic dose check",
+      "owner": "Lead engineer"
+    }
+  ],
+  "docs": {
+    "index": {
+      "title": "Commercial tea dispenser: stable temperature on a mains-heated machine",
+      "summary": "Overview.",
+      "intro": [
+        "A cloud-connected commercial tea dispensing machine. The hardest problem was an accurate and stable temperature reading: the metal heater touched the container, and a small leakage voltage sometimes disturbed the thermocouple readings even though the machine was earthed."
+      ],
+      "sections": [
+        {
+          "h": "My role",
+          "list": [
+            "Lead engineer with a team of 6 to 8 engineers; customer-facing.",
+            "Defined the architecture and wrote the HLD and HDD. My engineers wrote the LLDs and I reviewed them.",
+            "Owned PCB design, functional testing, procurement, component selection and project updates.",
+            "The PCB was designed toward a third-party product-safety evaluation; that evaluation was not completed."
+          ]
+        },
+        {
+          "h": "System in one paragraph",
+          "p": [
+            "An ESP32 controller with a 7-inch touch screen and Wi-Fi to the cloud. A peristaltic pump doses; a cup-presence sensor checks for a cup. A heater is switched by a solid-state relay (CX240D5), driven through a MOSFET with a gate pull-down. A Hall-effect current sensor (ACS712) sits in series with the heater path and feeds an op-amp stage (MCP6001). The MCP6001 buffers and filters the ACS712 output for the ESP32 ADC. The mains input has a fuse, a varistor, a common-mode choke, an X capacitor, an isolated 30 W 12 V AC-DC module, and a Y capacitor from earth to GND. Two thermocouples (one for monitoring and control, one for over-temperature), a redundant mechanism and a thermostat cover temperature."
+          ]
+        },
+        {
+          "h": "Biggest problem and fix",
+          "p": [
+            "A small leakage voltage from the metal heater sometimes disturbed the thermocouple readings, even with the machine earthed. Fix: a capacitor across the thermocouple terminals and a Y capacitor between earth and GND. Seen as noise on the thermocouple reading on a scope; verified by a stable reading over a long run after the fix."
+          ]
+        },
+        {
+          "h": "Timeline",
+          "p": [
+            "The pilot took about one year. Status and units: Pilot completed, 3 units."
+          ],
+          "kind": "timeline"
+        },
+        {
+          "h": "Related work",
+          "p": [
+            "I also built a custom platform for bulk over-the-air firmware deployment."
+          ]
+        },
+        {
+          "h": "Documents",
+          "kind": "docs"
+        }
+      ]
+    },
+    "block-diagram": {
+      "title": "Block diagram",
+      "summary": "Mains input, power, controller and UI, heater drive and sensing, temperature protection, with the leakage fix as an overlay.",
+      "sections": [
+        {
+          "kind": "svg"
+        },
+        {
+          "h": "Illustrative board view",
+          "kind": "pcb"
+        },
+        {
+          "h": "Text alternative",
+          "sections": [
+            {
+              "h": "Mains input and power",
+              "list": [
+                "Mains → fuse → varistor → common-mode choke → X capacitor → isolated 30 W 12 V AC-DC module → 12 V.",
+                "Y capacitor from earth to GND.",
+                "12 V to 5 V buck, then 5 V to 3.3 V LDO."
+              ]
+            },
+            {
+              "h": "Controller and UI",
+              "list": [
+                "ESP32 controller with Wi-Fi to the cloud.",
+                "7-inch touch screen.",
+                "Peristaltic pump for dosing. MOSFET driving a DC pump motor.",
+                "Cup-presence sensor. IR sensor; the reading must be stable before dispensing."
+              ]
+            },
+            {
+              "h": "Heater drive and sensing",
+              "list": [
+                "ESP32 → MOSFET (gate pull-down) → solid-state relay CX240D5 → heater.",
+                "Hall-effect current sensor ACS712 in series with the heater path → op-amp stage MCP6001. The MCP6001 buffers and filters the ACS712 output for the ESP32 ADC."
+              ]
+            },
+            {
+              "h": "Temperature measurement and protection",
+              "list": [
+                "Thermocouple 1: monitoring and control. Thermocouple 2: over-temperature. K-type thermocouples with MAX31855 front ends.",
+                "Redundant mechanism and thermostat. Bimetal thermostat in series with the heater, plus the independent comparator path.",
+                "Independent comparator over-temperature path bypassing the MCU. Built."
+              ]
+            },
+            {
+              "h": "Leakage fix (overlay)",
+              "list": [
+                "Capacitor across the thermocouple terminals.",
+                "Y capacitor between earth and GND. This is the Y capacitor added by the fix."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "hld": {
+      "title": "High-level design",
+      "summary": "Purpose, scope, requirements and allocation, interfaces, power, thermal safety architecture, noise strategy, verification, risks.",
+      "sections": [
+        {
+          "h": "1. Purpose",
+          "p": [
+            "Describe the dispenser at system level: dosing, heating, temperature measurement and protection, and the mains input."
+          ]
+        },
+        {
+          "h": "2. Scope",
+          "list": [
+            "In scope: controller PCB, mains input and power, heater drive and sensing, temperature protection, pump and cup sensor interfaces, Wi-Fi link.",
+            "Out of scope: the cloud service, piping and mechanics, the LLDs written by the team."
+          ]
+        },
+        {
+          "h": "3. System requirements and allocation",
+          "table": {
+            "cols": [
+              "ID",
+              "Requirement",
+              "Source",
+              "Allocated to"
+            ],
+            "rows": [
+              [
+                "SR-01",
+                "Dispense tea with dosing by a peristaltic pump.",
+                "Product definition",
+                "Pump, ESP32"
+              ],
+              [
+                "SR-02",
+                "Dispense only with a cup present.",
+                "Product definition",
+                "Cup-presence sensor, ESP32"
+              ],
+              [
+                "SR-03",
+                "Connect to the cloud over Wi-Fi.",
+                "Product definition",
+                "ESP32"
+              ],
+              [
+                "SR-04",
+                "Touch user interface.",
+                "Product definition",
+                "7-inch touch screen"
+              ],
+              [
+                "SR-05",
+                "Accurate and stable temperature.",
+                "Product definition",
+                "Thermocouple 1, front-end, firmware"
+              ],
+              [
+                "SR-06",
+                "Switch the heater off on over-temperature.",
+                "Safety function",
+                "Thermocouple 2, redundant mechanism, thermostat, comparator path"
+              ],
+              [
+                "SR-07",
+                "Mains input protection and isolation.",
+                "Design decision",
+                "Fuse, varistor, CM choke, X capacitor, isolated AC-DC module"
+              ],
+              [
+                "SR-08",
+                "Designed toward a third-party product-safety evaluation (not completed).",
+                "Project goal",
+                "PCB design"
+              ],
+              [
+                "SR-09",
+                "Targeted: IEC 60335-1 with IEC 60335-2-15",
+                "-",
+                "-"
+              ]
+            ]
+          }
+        },
+        {
+          "h": "4. Interfaces",
+          "table": {
+            "cols": [
+              "ID",
+              "Interface",
+              "Between",
+              "Notes"
+            ],
+            "rows": [
+              [
+                "IF-01",
+                "Mains",
+                "Mains → input filter → AC-DC module",
+                "Fuse, varistor, CM choke, X capacitor"
+              ],
+              [
+                "IF-02",
+                "Heater",
+                "SSR → heater",
+                "Driven through a MOSFET with gate pull-down"
+              ],
+              [
+                "IF-03",
+                "Heater current",
+                "ACS712 → MCP6001 → ESP32",
+                "The MCP6001 buffers and filters the ACS712 output for the ESP32 ADC."
+              ],
+              [
+                "IF-04",
+                "Thermocouples",
+                "Two thermocouples → front-ends → ESP32",
+                "K-type thermocouples with MAX31855 front ends."
+              ],
+              [
+                "IF-05",
+                "Display",
+                "ESP32 ↔ 7-inch touch screen",
+                "UART smart display."
+              ],
+              [
+                "IF-06",
+                "Pump",
+                "ESP32 → pump",
+                "MOSFET driving a DC pump motor."
+              ],
+              [
+                "IF-07",
+                "Cup sensor",
+                "Sensor → ESP32",
+                "IR sensor; the reading must be stable before dispensing."
+              ],
+              [
+                "IF-08",
+                "Cloud",
+                "ESP32 ↔ cloud",
+                "Wi-Fi"
+              ]
+            ]
+          }
+        },
+        {
+          "h": "5. Power architecture",
+          "list": [
+            "Mains → fuse → varistor → common-mode choke → X capacitor → isolated 30 W 12 V AC-DC module.",
+            "Y capacitor from earth to GND.",
+            "12 V to 5 V buck, then 5 V to 3.3 V LDO.",
+            "Power budget: Not recorded"
+          ]
+        },
+        {
+          "h": "6. Thermal safety architecture",
+          "table": {
+            "cols": [
+              "Layer",
+              "Element",
+              "Depends on MCU?"
+            ],
+            "rows": [
+              [
+                "1",
+                "Thermocouple 1 and firmware control",
+                "Yes"
+              ],
+              [
+                "2",
+                "Thermocouple 2 for over-temperature",
+                "Partly: read by the MCU and the comparator path"
+              ],
+              [
+                "3",
+                "Independent comparator path bypassing the MCU",
+                "No (built)"
+              ],
+              [
+                "4",
+                "Redundant mechanism",
+                "No"
+              ],
+              [
+                "5",
+                "Thermostat",
+                "No"
+              ]
+            ]
+          }
+        },
+        {
+          "h": "7. Measurement noise strategy",
+          "p": [
+            "The metal heater touches the container, so a small leakage voltage can reach the thermocouple. The design gives that leakage a defined path and filters it at the measurement input: a capacitor across the thermocouple terminals and a Y capacitor between earth and GND."
+          ]
+        },
+        {
+          "h": "8. Verification strategy",
+          "list": [
+            "Functional testing (owned by me). Heating to setpoint, dispense volume, cup detection, over-temperature cut-off, cloud connection and display.",
+            "Pilot of about one year including piping, mechanical and electronics testing.",
+            "Seen as noise on the thermocouple reading on a scope; verified by a stable reading over a long run after the fix."
+          ]
+        },
+        {
+          "h": "9. Risks",
+          "table": {
+            "cols": [
+              "Risk",
+              "Effect",
+              "Mitigation"
+            ],
+            "rows": [
+              [
+                "SSR fails shorted",
+                "Heater stuck on",
+                "Over-temperature layers that do not rely on the SSR"
+              ],
+              [
+                "MCU hang",
+                "Heater left on",
+                "Protection that does not depend on the MCU"
+              ],
+              [
+                "Y capacitor raises leakage current",
+                "Touch-current limit exceeded",
+                "Leakage current not yet measured against the limit."
+              ],
+              [
+                "Product-safety evaluation not completed",
+                "Design not independently assessed",
+                "Pilot completed, 3 units."
+              ]
+            ]
+          }
+        }
+      ]
+    },
+    "hdd": {
+      "title": "Hardware detailed design",
+      "summary": "Per-block function, interfaces, selection rationale, measurement noise fix method, recommended rules, test plan.",
+      "intro": [
+        "Methods and design intent only. Filter values are left out on purpose."
+      ],
+      "sections": [
+        {
+          "h": "B1. Mains input",
+          "sections": [
+            {
+              "h": "Function",
+              "p": [
+                "Fuse, varistor, common-mode choke and X capacitor ahead of the isolated AC-DC module; Y capacitor from earth to GND."
+              ]
+            },
+            {
+              "h": "Selection rationale",
+              "p": [
+                "Fuse, varistor, common-mode choke and X/Y capacitors, rated for 230 V AC mains and the heater current."
+              ]
+            }
+          ]
+        },
+        {
+          "h": "B2. AC-DC module and rails",
+          "sections": [
+            {
+              "h": "Function",
+              "p": [
+                "Isolated 30 W 12 V AC-DC module. 12 V to 5 V buck, then 5 V to 3.3 V LDO."
+              ]
+            },
+            {
+              "h": "Power budget",
+              "table": {
+                "cols": [
+                  "Rail",
+                  "Loads",
+                  "Current",
+                  "Source of value"
+                ],
+                "rows": [
+                  [
+                    "12 V",
+                    "Not recorded",
+                    "Not recorded",
+                    "Not recorded"
+                  ]
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "h": "B3. Controller and UI",
+          "sections": [
+            {
+              "h": "Function",
+              "p": [
+                "ESP32 with Wi-Fi to the cloud and a 7-inch touch screen. UART smart display."
+              ]
+            },
+            {
+              "h": "Firmware safety",
+              "p": [
+                "ESP-IDF default task watchdog (5 s)."
+              ]
+            }
+          ]
+        },
+        {
+          "h": "B4. Heater drive",
+          "sections": [
+            {
+              "h": "Function",
+              "p": [
+                "The ESP32 drives a MOSFET, which drives the solid-state relay CX240D5 that switches the heater. The gate pull-down holds the MOSFET off when the MCU pin is not driven, for example during reset."
+              ]
+            }
+          ]
+        },
+        {
+          "h": "B5. Heater current sense",
+          "sections": [
+            {
+              "h": "Function",
+              "p": [
+                "ACS712 Hall-effect current sensor in series with the heater path, feeding an MCP6001 op-amp stage. The MCP6001 buffers and filters the ACS712 output for the ESP32 ADC."
+              ]
+            }
+          ]
+        },
+        {
+          "h": "B6. Temperature measurement",
+          "sections": [
+            {
+              "h": "Function",
+              "p": [
+                "Two thermocouples: one for monitoring and control, one for over-temperature. K-type thermocouples with MAX31855 front ends."
+              ]
+            },
+            {
+              "h": "Leakage fix: design method",
+              "list": [
+                "Capacitor across the thermocouple terminals: shunts AC noise at the input so the front-end sees a cleaner signal. Place it at the terminals.",
+                "Y capacitor between earth and GND: gives the leakage a defined return path instead of through the measurement.",
+                "Check that the added Y capacitance keeps the leakage current within the applicable limit. Leakage current not yet measured against the limit."
+              ]
+            }
+          ]
+        },
+        {
+          "h": "B7. Over-temperature protection",
+          "sections": [
+            {
+              "h": "Function",
+              "list": [
+                "Thermocouple 2 for over-temperature.",
+                "Redundant mechanism and thermostat. Bimetal thermostat in series with the heater, plus the independent comparator path.",
+                "Independent comparator path bypassing the MCU. Built."
+              ]
+            }
+          ]
+        },
+        {
+          "h": "B8. Pump and cup sensor",
+          "sections": [
+            {
+              "h": "Function",
+              "list": [
+                "Peristaltic pump for dosing. MOSFET driving a DC pump motor.",
+                "Cup-presence sensor. IR sensor; the reading must be stable before dispensing."
+              ]
+            }
+          ]
+        },
+        {
+          "h": "Recommended rules (not a record of what was fitted)",
+          "list": [
+            "Keep at least one over-temperature path that removes heater power without the MCU or the SSR.",
+            "Filter thermocouple inputs at the terminals.",
+            "Treat an open or implausible thermocouple as a fault.",
+            "Measure leakage current whenever earth-to-GND capacitance changes."
+          ]
+        },
+        {
+          "h": "Test plan",
+          "table": {
+            "cols": [
+              "Test",
+              "Purpose",
+              "Method",
+              "Pass criterion"
+            ],
+            "rows": [
+              [
+                "Temperature stability",
+                "SR-05",
+                "Log thermocouple readings with the heater on and off",
+                "Within 1 °C of the dispense setpoint"
+              ],
+              [
+                "Over-temperature",
+                "SR-06",
+                "Force an over-temperature on each layer",
+                "Heater switches off"
+              ],
+              [
+                "Heater drive reset state",
+                "Gate pull-down",
+                "Reset the ESP32 with the heater on",
+                "Heater off"
+              ],
+              [
+                "Leakage current",
+                "F08",
+                "Measure on the final configuration",
+                "Leakage current not yet measured against the limit."
+              ],
+              [
+                "Dispense",
+                "SR-01, SR-02",
+                "Dispense with and without a cup",
+                "Dispenses only with a cup"
+              ]
+            ]
+          }
+        }
+      ]
+    },
+    "fmea": {
+      "title": "Design FMEA",
+      "summary": "9 failure modes with S, O, D and computed RPN.",
+      "intro": [
+        "Scores use a 1 to 10 scale for severity (S), occurrence (O) and detection (D)."
+      ],
+      "sections": [
+        {
+          "h": "Worksheet",
+          "kind": "fmea"
+        }
+      ]
+    },
+    "8d": {
+      "title": "8D report: thermocouple noise from heater leakage",
+      "summary": "D0 to D8 for the thermocouple reading interference.",
+      "sections": [
+        {
+          "h": "Timeline",
+          "table": {
+            "cols": [
+              "Day",
+              "Event"
+            ],
+            "rows": [
+              [
+                "Day 65",
+                "Unstable thermocouple readings observed."
+              ],
+              [
+                "Day 75",
+                "Capacitor and Y capacitor fitted and checked."
+              ]
+            ]
+          }
+        },
+        {
+          "h": "D0. Prepare",
+          "p": [
+            "Trigger: thermocouple readings sometimes disturbed. No emergency response was needed."
+          ]
+        },
+        {
+          "h": "D1. Team",
+          "list": [
+            "Lead engineer with a team of 6 to 8 engineers. 2 hardware, 2 firmware, 1 mechanical, 1 test."
+          ]
+        },
+        {
+          "h": "D2. Problem description",
+          "list": [
+            "What: thermocouple readings were sometimes disturbed, so temperature was not accurate and stable.",
+            "Where: the heater was metal and in contact with the container.",
+            "Condition: it happened even though the machine was earthed."
+          ]
+        },
+        {
+          "h": "D3. Containment",
+          "p": [
+            "No interim containment was needed."
+          ]
+        },
+        {
+          "h": "D4. Root cause",
+          "p": [
+            "A small leakage voltage from the heater reached the thermocouple measurement. Seen as noise on the thermocouple reading on a scope; verified by a stable reading over a long run after the fix."
+          ]
+        },
+        {
+          "h": "D5. Permanent corrective actions",
+          "list": [
+            "Capacitor across the thermocouple terminals.",
+            "Y capacitor between earth and GND."
+          ]
+        },
+        {
+          "h": "D6. Implement and validate",
+          "list": [
+            "Seen as noise on the thermocouple reading on a scope; verified by a stable reading over a long run after the fix.",
+            "Leakage current not yet measured against the limit."
+          ]
+        },
+        {
+          "h": "D7. Prevent recurrence",
+          "list": [
+            "Filter thermocouple inputs at the terminals (recommended rule).",
+            "Measure leakage current whenever earth-to-GND capacitance changes (recommended rule).",
+            "Thermocouple inputs filtered at the terminals; leakage measured whenever the earth-to-GND capacitance changes."
+          ]
+        },
+        {
+          "h": "D8. Close",
+          "p": [
+            "Closed after the fix held through the pilot."
+          ]
+        }
+      ]
+    }
+  }
+}
