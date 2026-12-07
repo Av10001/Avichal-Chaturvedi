@@ -72,6 +72,7 @@ ${(s.sections || []).map(x => section(x, Math.min(lvl + 1, 4))).join('')}</secti
 
 addEventListener('DOMContentLoaded', async () => {
   const key = document.body.dataset.doc;
+  if (!key) return; // static pages (the case-studies list) only use the styles
   try { window.DATA = await (await fetch('data.json')).json(); }
   catch (e) {
     document.body.insertAdjacentHTML('afterbegin', '<p style="padding:1.5rem">Could not load data.json. Serve the site over HTTP (browsers block fetch on file://).</p>');
